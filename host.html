@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcksNowPlaying</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link id="skin-css" rel="stylesheet" href="">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+    #skin-stage {
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      transition: opacity 0.1s ease-out;
+    }
+    #skin-stage.swapping {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="skin-stage"></div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const pinnedSkin = urlParams.get("skin");
+    const stage = document.getElementById("skin-stage");
+    const cssLink = document.getElementById("skin-css");
+
+    let currentSkin = null;
+    let activeSkinModule = null;
+    let latestTrack = { title: "", artist: "", isPlaying: false, progressMs: 0, durationMs: 0, eqStatus: "" };
+    let latestBins = null;
+
+    // Universal Declarative Skin Engine (used automatically when a skin has no custom skin.js)
+    function createDefaultSkinEngine() {
+      let roots = [], titles = [], artists = [], statuses = [], progresses = [], visualizers = [], elapsedEls = [], totalEls = [];
+      let currentSong = "", currentArtist = "", trackProgressMs = 0, trackDurationMs = 0;
+      let lastSyncTime = performance.now(), isTrackPlaying = false;
+
+      function formatTime(ms) {
+        const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+      }
+
+      function computeBinRanges(barCount, binCount) {
+        const maxBin = Math.max(2, binCount);
+        return Array.from({ length: barCount }, (_, i) => {
+          const start = Math.max(0, Math.floor(Math.pow(maxBin, i / barCount)) - 1);
+          const end = Math.max(start + 1, Math.floor(Math.pow(maxBin, (i + 1) / barCount)));
+          return [start, Math.min(maxBin, end)];
+        });
+      }
+
+      function applyMarquee(el) {
+        el.classList.remove("scrolling");
+        void el.offsetWidth;
+        const boxWidth = el.parentElement ? el.parentElement.clientWidth : 0;
+        if (boxWidth > 0 && el.scrollWidth > boxWidth) {
+          el.classList.add("scrolling");
+        }
+      }
+
+      function updateProgress(progMs, durMs) {
+        const ratio = (!durMs || durMs <= 0) ? 0 : Math.min(1, Math.max(0, progMs / durMs));
+        for (const el of progresses) {
+          const minX = el.getAttribute("data-np-min-x");
+          const maxX = el.getAttribute("data-np-max-x");
+          if (minX !== null && maxX !== null) {
+            const lo = parseFloat(minX);
+            const hi = parseFloat(maxX);
+            el.setAttribute("x", (lo + ratio * (hi - lo)).toFixed(1));
+          } else {
+            el.style.width = (ratio * 100).toFixed(2) + "%";
+          }
+        }
+        for (const el of elapsedEls) el.textContent = formatTime(progMs);
+        for (const el of totalEls) el.textContent = formatTime(durMs);
+      }
+
+      return {
+        init(root) {
+          roots = Array.from(root.querySelectorAll('[data-np="root"]'));
+          titles = Array.from(root.querySelectorAll('[data-np="title"]'));
+          artists = Array.from(root.querySelectorAll('[data-np="artist"]'));
+          statuses = Array.from(root.querySelectorAll('[data-np="status"]'));
+          progresses = Array.from(root.querySelectorAll('[data-np="progress"]'));
+          elapsedEls = Array.from(root.querySelectorAll('[data-np="time-elapsed"]'));
+          totalEls = Array.from(root.querySelectorAll('[data-np="time-total"]'));
+
+          visualizers = Array.from(root.querySelectorAll('[data-np="visualizer"]')).map(el => {
+            const requestedBars = parseInt(el.getAttribute("data-np-bars") || "0", 10);
+            if (requestedBars > 0 && el.children.length === 0) {
+              el.innerHTML = "<span></span>".repeat(requestedBars);
+            }
+            const bars = Array.from(el.querySelectorAll("span"));
+            return {
+              el,
+              bars,
+              minH: parseFloat(el.getAttribute("data-np-min-h") || "3"),
+              maxH: parseFloat(el.getAttribute("data-np-max-h") || "36"),
+              cachedBinCount: 0,
+              ranges: []
+            };
+          });
+
+          currentSong = "";
+          currentArtist = "";
+        },
+
+        onTrack(track) {
+          const cleanSong = (track.title || "").trim();
+          const cleanArtist = (track.artist || "").trim();
+
+          if (!cleanSong || cleanSong.toLowerCase() === "no song playing" || !track.isPlaying) {
+            roots.forEach(r => r.classList.add("hidden"));
+            visualizers.forEach(v => v.el.classList.add("paused"));
+            isTrackPlaying = false;
+            currentSong = "";
+            currentArtist = "";
+            return;
+          }
+
+          const wasPlaying = isTrackPlaying;
+          const trackChanged = (cleanSong !== currentSong || cleanArtist !== currentArtist);
+          roots.forEach(r => r.classList.remove("hidden"));
+          visualizers.forEach(v => v.el.classList.remove("paused"));
+          isTrackPlaying = true;
+
+          const incomingPos = track.progressMs || 0;
+          const incomingDur = track.durationMs || 0;
+          const predictedPos = trackProgressMs + (performance.now() - lastSyncTime);
+          const driftMs = Math.abs(incomingPos - predictedPos);
+
+          // Only re-anchor if track changed, playback just started, duration changed, or user seeked (>1.2s drift)
+          if (trackChanged || !wasPlaying || incomingDur !== trackDurationMs || driftMs > 1200) {
+            trackProgressMs = incomingPos;
+            trackDurationMs = incomingDur;
+            lastSyncTime = performance.now();
+            updateProgress(trackProgressMs, trackDurationMs);
+          }
+
+          for (const el of statuses) {
+            const showEq = el.getAttribute("data-np-eq") === "true";
+            el.textContent = "NOW PLAYING" + (showEq && track.eqStatus ? " • " + track.eqStatus : "");
+          }
+
+          if (trackChanged) {
+            currentSong = cleanSong;
+            currentArtist = cleanArtist || "Unknown Artist";
+            for (const el of titles) {
+              el.textContent = currentSong;
+              applyMarquee(el);
+            }
+            for (const el of artists) {
+              el.textContent = currentArtist;
+              applyMarquee(el);
+            }
+          }
+        },
+
+        onFrame(bins) {
+          if (!isTrackPlaying) return;
+
+          if (trackDurationMs > 0) {
+            updateProgress(trackProgressMs + (performance.now() - lastSyncTime), trackDurationMs);
+          }
+
+          const hasLiveAudio = Array.isArray(bins) && bins.some(v => v > 1);
+          const t = performance.now() * 0.006;
+
+          for (const vis of visualizers) {
+            if (vis.el.classList.contains("paused")) continue;
+            const count = vis.bars.length;
+            if (count === 0) continue;
+
+            if (hasLiveAudio) {
+              if (vis.cachedBinCount !== bins.length) {
+                vis.cachedBinCount = bins.length;
+                vis.ranges = computeBinRanges(count, bins.length);
+              }
+              for (let i = 0; i < count; i++) {
+                const [start, end] = vis.ranges[i];
+                let sum = 0;
+                for (let b = start; b < end && b < bins.length; b++) sum += bins[b];
+                const avg = sum / Math.max(1, end - start);
+                const scaled = Math.min(255, avg * (1 + (i / count) * 0.45));
+                const h = Math.max(vis.minH, Math.round((scaled / 255) * vis.maxH));
+                vis.bars[i].style.height = h + "px";
+              }
+            } else {
+              for (let i = 0; i < count; i++) {
+                const wave = Math.sin(t + i * 0.55) * 0.5 + 0.5;
+                const subWave = Math.cos(t * 1.7 - i * 0.3) * 0.5 + 0.5;
+                const h = Math.max(vis.minH, Math.round((wave * 0.65 + subWave * 0.35) * (vis.maxH * 0.8)));
+                vis.bars[i].style.height = h + "px";
+              }
+            }
+          }
+        }
+      };
+    }
+
+    async function loadSkin(skinId) {
+      if (!skinId || skinId === currentSkin) return;
+      currentSkin = skinId;
+      const base = `/skins/${encodeURIComponent(skinId)}`;
+
+      try {
+        const res = await fetch(`${base}/index.html`, { cache: "no-store" });
+        const htmlText = await res.text();
+        const doc = new DOMParser().parseFromString(htmlText, "text/html");
+
+        stage.classList.add("swapping");
+        cssLink.href = `${base}/style.css?v=${Date.now()}`;
+        stage.innerHTML = doc.body.innerHTML.replace(
+          /(src=["'])(?!https?:\/\/|\/|data:)([^"']+)(["'])/gi,
+          `$1${base}/$2$3`
+        );
+
+        // Check if the skin ships a custom skin.js; otherwise use the built-in data-np engine
+        let engine = null;
+        try {
+          const headRes = await fetch(`${base}/skin.js`, { method: "HEAD", cache: "no-store" });
+          if (headRes.ok) {
+            engine = await import(`${base}/skin.js?v=${Date.now()}`);
+          }
+        } catch (_) {}
+
+        activeSkinModule = engine || createDefaultSkinEngine();
+        if (activeSkinModule?.init) activeSkinModule.init(stage);
+        if (activeSkinModule?.onTrack) activeSkinModule.onTrack(latestTrack);
+
+        requestAnimationFrame(() => stage.classList.remove("swapping"));
+      } catch (err) {
+        console.error("Failed to load skin:", skinId, err);
+      }
+    }
+
+    function renderLoop() {
+      requestAnimationFrame(renderLoop);
+      if (!activeSkinModule?.onFrame) return;
+      activeSkinModule.onFrame(latestBins, latestTrack);
+    }
+
+    async function pollState() {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.track) {
+            latestTrack = { ...latestTrack, ...data.track };
+            if (activeSkinModule?.onTrack) activeSkinModule.onTrack(latestTrack);
+          }
+          if (Array.isArray(data.bins) && data.bins.length > 0) {
+            latestBins = data.bins;
+          } else {
+            latestBins = null;
+          }
+          const targetSkin = pinnedSkin || data.active_skin;
+          if (targetSkin && targetSkin !== currentSkin) {
+            await loadSkin(targetSkin);
+          }
+        }
+      } catch (_) {}
+    }
+
+    requestAnimationFrame(renderLoop);
+    setInterval(pollState, 40);
+    pollState();
+  </script>
+</body>
+</html>

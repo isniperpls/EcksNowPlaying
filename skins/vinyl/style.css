@@ -1,0 +1,195 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+#vinyl-root {
+  width: 440px;
+  height: 144px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, rgba(20, 18, 28, 0.94) 0%, rgba(12, 11, 18, 0.96) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#vinyl-root.hidden {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.vinyl-platter {
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 3px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.3) 0%, transparent 72%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vinyl-disc {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    #111116 0px,
+    #111116 3px,
+    #23232e 4px,
+    #111116 5px
+  );
+  border: 2px solid #2e2e3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: spinRecord 4.5s linear infinite;
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.8);
+}
+
+.vinyl-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.14) 35deg,
+    transparent 70deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.12) 215deg,
+    transparent 250deg
+  );
+}
+
+.vinyl-label {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fbbf24 0%, #ea580c 100%);
+  border: 2px solid #fef3c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vinyl-spindle {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0b0a10;
+}
+
+@keyframes spinRecord {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.vinyl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 112px;
+}
+
+.vinyl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.vinyl-tag {
+  color: #fbbf24;
+}
+
+.vinyl-time {
+  font-family: "Consolas", monospace;
+  color: #94a3b8;
+}
+
+.marquee-box {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.vinyl-song {
+  display: inline-block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.vinyl-artist {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fdba74;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+}
+
+.scrolling {
+  padding-left: 100%;
+  animation: marquee 12s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+#vinyl-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 30px;
+}
+
+#vinyl-visualizer span {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(to top, #ea580c 0%, #fbbf24 100%);
+  border-radius: 2px 2px 0 0;
+}
+
+#vinyl-visualizer.paused span {
+  height: 3px !important;
+  opacity: 0.25;
+}
+
+.vinyl-progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.vinyl-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ea580c 0%, #fbbf24 100%);
+}

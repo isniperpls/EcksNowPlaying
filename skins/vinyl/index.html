@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="vinyl-root" class="hidden" data-np="root">
+    <!-- Rotating Grooved Vinyl Record -->
+    <div class="vinyl-platter">
+      <div class="vinyl-disc">
+        <div class="vinyl-sheen"></div>
+        <div class="vinyl-label">
+          <div class="vinyl-spindle"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Track Readout & Equalizer -->
+    <div class="vinyl-info">
+      <div class="vinyl-header">
+        <span class="vinyl-tag" data-np="status">NOW PLAYING</span>
+        <span class="vinyl-time"><span data-np="time-elapsed">0:00</span> / <span data-np="time-total">0:00</span></span>
+      </div>
+
+      <div class="marquee-box">
+        <div class="vinyl-song" data-np="title">Waiting for track...</div>
+      </div>
+
+      <div class="marquee-box">
+        <div class="vinyl-artist" data-np="artist">Vinyl Deck</div>
+      </div>
+
+      <div id="vinyl-visualizer" data-np="visualizer" data-np-bars="22" data-np-max-h="28"></div>
+
+      <div class="vinyl-progress-track">
+        <div class="vinyl-progress-fill" data-np="progress"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

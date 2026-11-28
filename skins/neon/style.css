@@ -1,0 +1,162 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: "Segoe UI", "Tahoma", sans-serif;
+}
+
+#neon-container {
+  width: 435px;
+  height: 245px;
+  padding: 6px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#neon-container.hidden {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+.neon-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(155deg, rgba(10, 12, 22, 0.94) 0%, rgba(5, 6, 12, 0.97) 100%);
+  border-radius: 3px;
+  padding: 16px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 14px rgba(72, 209, 255, 0.22), inset 0 0 24px rgba(186, 85, 255, 0.08);
+}
+
+.neon-card::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 4px;
+  padding: 2px;
+  background: linear-gradient(135deg, #48d1ff 0%, #8a7dff 50%, #e056fd 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.neon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Segoe UI", "Orbitron", "Tahoma", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.neon-tag {
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.neon-tag .cyan {
+  color: #48d1ff;
+  text-shadow: 0 0 8px rgba(72, 209, 255, 0.65);
+}
+
+.neon-eq-badge {
+  font-size: 10px;
+  color: #d96bff;
+  letter-spacing: 1px;
+  text-shadow: 0 0 6px rgba(217, 107, 255, 0.6);
+}
+
+.neon-track-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.marquee-box {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.neon-song {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  text-shadow: 0 0 10px rgba(72, 209, 255, 0.45);
+}
+
+.neon-artist {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #72dcff;
+  text-shadow: 0 0 8px rgba(72, 209, 255, 0.5);
+}
+
+.scrolling {
+  padding-left: 100%;
+  animation: marquee 12s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+#neon-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 54px;
+  padding-top: 6px;
+}
+
+#neon-visualizer span {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(to top, #48d1ff 0%, #9b6bff 55%, #f056ff 100%);
+  box-shadow: 0 0 6px rgba(155, 107, 255, 0.45);
+  border-radius: 1.5px 1.5px 0 0;
+  transition: height 0.04s linear;
+  will-change: height;
+}
+
+#neon-visualizer.paused span {
+  height: 3px !important;
+  opacity: 0.25;
+}
+
+.neon-progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#neon-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #48d1ff 0%, #e056fd 100%);
+  box-shadow: 0 0 8px rgba(224, 86, 253, 0.8);
+}

@@ -1,0 +1,124 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+#pill-root {
+  position: relative;
+  width: 420px;
+  height: 96px;
+  padding: 0 24px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#pill-root.hidden {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.pill-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pill-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.pill-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.marquee-box {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pill-song {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.pill-artist {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.scrolling {
+  padding-left: 100%;
+  animation: marquee 12s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+#pill-visualizer {
+  width: 76px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+}
+
+#pill-visualizer span {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(to top, #38bdf8 0%, #818cf8 100%);
+  border-radius: 2px;
+}
+
+#pill-visualizer.paused span {
+  height: 3px !important;
+  opacity: 0.25;
+}
+
+.pill-progress-track {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pill-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+}

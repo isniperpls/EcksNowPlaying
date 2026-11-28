@@ -1,0 +1,175 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: "Arial", "Tahoma", sans-serif;
+}
+
+#aw-container {
+  position: relative;
+  width: 456px;
+  height: 456px;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#aw-container.hidden {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.chassis {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 456px;
+  height: 456px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sprite {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.playback-anim {
+  z-index: 8;
+  opacity: 0.9;
+}
+
+/* Center LCD Display Area (matches aw_dark.wms metadata & time coordinates) */
+#aw-lcd {
+  position: absolute;
+  left: 175px;
+  top: 161px;
+  width: 106px;
+  height: 76px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aw-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #ff1425;
+  text-shadow: 0 0 5px rgba(255, 20, 37, 0.75);
+}
+
+.aw-timer {
+  font-family: "Consolas", monospace;
+  color: #ff5c68;
+}
+
+.marquee-box {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.aw-song {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff1425;
+  text-shadow: 0 0 6px rgba(255, 20, 37, 0.8);
+}
+
+.aw-artist {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #ff6b76;
+  text-shadow: 0 0 4px rgba(255, 20, 37, 0.6);
+}
+
+.scrolling {
+  padding-left: 100%;
+  animation: marquee 10s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+#aw-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 24px;
+  padding-top: 2px;
+}
+
+#aw-visualizer span {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(to top, #99000d 0%, #ff1425 65%, #ff858e 100%);
+  box-shadow: 0 0 4px rgba(255, 20, 37, 0.65);
+  border-radius: 1px 1px 0 0;
+}
+
+#aw-visualizer.paused span {
+  height: 2px !important;
+  opacity: 0.25;
+}
+
+.aw-progress-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 20, 37, 0.18);
+  border-radius: 1.5px;
+  overflow: hidden;
+}
+
+.aw-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #b30010 0%, #ff1425 70%, #ff7a84 100%);
+  box-shadow: 0 0 6px rgba(255, 20, 37, 0.9);
+}
+
+/* Side LED Rails matching the VOL & SEEK ribbed housing */
+.aw-side-rail {
+  position: absolute;
+  top: 274px;
+  width: 112px;
+  height: 10px;
+  z-index: 9;
+  background: repeating-linear-gradient(90deg, #16181d 0px, #16181d 4px, #090a0d 4px, #090a0d 6px);
+  border-radius: 2px;
+  overflow: hidden;
+  transform-origin: left top;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.aw-side-rail.left { left: 139px; }
+.aw-side-rail.right { left: 306px; }
+
+.aw-side-led {
+  width: 0%;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #ff1425 0px, #ff1425 4px, rgba(0, 0, 0, 0.7) 4px, rgba(0, 0, 0, 0.7) 6px);
+  box-shadow: 0 0 8px rgba(255, 20, 37, 0.85);
+}

@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: "Consolas", "Courier New", monospace;
+}
+
+#crt-root {
+  position: relative;
+  width: 440px;
+  height: 176px;
+  padding: 14px 18px;
+  background: rgba(3, 14, 7, 0.94);
+  border: 2px solid #22c55e;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.35), inset 0 0 24px rgba(34, 197, 94, 0.14);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+#crt-root.hidden {
+  opacity: 0;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.35) 2px,
+    rgba(0, 0, 0, 0.35) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+.crt-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #4ade80;
+  text-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+}
+
+.crt-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crt-prompt {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.marquee-box {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.crt-song {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #86efac;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+}
+
+.crt-artist {
+  display: inline-block;
+  font-size: 13px;
+  color: #4ade80;
+}
+
+.scrolling {
+  padding-left: 100%;
+  animation: marquee 11s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+#crt-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 38px;
+}
+
+#crt-visualizer span {
+  flex: 1;
+  height: 3px;
+  background: #22c55e;
+  box-shadow: 0 0 5px rgba(34, 197, 94, 0.7);
+}
+
+#crt-visualizer.paused span {
+  height: 3px !important;
+  opacity: 0.25;
+}
+
+.crt-progress-track {
+  width: 100%;
+  height: 6px;
+  border: 1px solid #16a34a;
+  background: #020804;
+  padding: 1px;
+}
+
+.crt-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+}

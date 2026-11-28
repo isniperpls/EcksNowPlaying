@@ -1,0 +1,129 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: "Tahoma", "Verdana", sans-serif;
+}
+
+#wmp-container {
+  position: relative;
+  width: 420px;
+  height: 275px;
+  transform: translateX(0);
+  opacity: 1;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+#wmp-container.hidden {
+  transform: translateX(-460px);
+  opacity: 0;
+}
+
+#wmp-chassis {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#lcd-overlay {
+  position: absolute;
+  top: 52px;
+  left: 50px;
+  width: 218px;
+  height: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 4px;
+  pointer-events: none;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #5ea8ff;
+  text-shadow: 0 0 5px rgba(94, 168, 255, 0.7);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #39ff14;
+  box-shadow: 0 0 6px #39ff14;
+  animation: pulse 1.6s infinite ease-in-out;
+}
+
+.marquee-box {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lcd-text {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lcd-text.song {
+  font-size: 17px;
+  font-weight: bold;
+  color: #7df9ff;
+  text-shadow: 0 0 7px rgba(125, 249, 255, 0.65);
+}
+
+.lcd-text.artist {
+  font-size: 12px;
+  color: #70e088;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 5px rgba(112, 224, 136, 0.55);
+}
+
+.scrolling {
+  padding-left: 100%;
+  animation: marquee 12s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+#visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 34px;
+  padding-top: 4px;
+  border-bottom: 1px solid rgba(94, 168, 255, 0.25);
+}
+
+#visualizer span {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(to top, #1769ff 0%, #00e5ff 60%, #7dff6b 100%);
+  box-shadow: 0 0 4px rgba(0, 229, 255, 0.5);
+  border-radius: 1px 1px 0 0;
+  transition: height 0.04s linear;
+  will-change: height;
+}
+
+#visualizer.paused span {
+  height: 3px !important;
+  opacity: 0.3;
+}

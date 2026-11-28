@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="aw-container" class="hidden" data-np="root">
+    <!-- Main 456x456 Alienware Chassis -->
+    <img class="chassis" src="/skins/alienware-darkstar/assets/main_back.png" alt="">
+
+    <!-- Outer Orbital Buttons (Exact aw_dark.wms coordinates) -->
+    <img class="sprite" style="left: 81px; top: 128px;" src="/skins/alienware-darkstar/assets/m_pl_no.png" alt="">
+    <img class="sprite" style="left: 299px; top: 81px;" src="/skins/alienware-darkstar/assets/m_eq_no.png" alt="">
+    <img class="sprite" style="left: 127px; top: 348px;" src="/skins/alienware-darkstar/assets/m_info_no.png" alt="">
+    <img class="sprite" style="left: 347px; top: 301px;" src="/skins/alienware-darkstar/assets/m_vis_no.png" alt="">
+    <img class="sprite" style="left: 331px; top: 227px;" src="/skins/alienware-darkstar/assets/m_shutter_no.png" alt="">
+
+    <!-- Center Deck Controls -->
+    <img class="sprite" style="left: 151px; top: 140px;" src="/skins/alienware-darkstar/assets/m_top_no.png" alt="">
+    <img class="sprite" style="left: 164px; top: 260px;" src="/skins/alienware-darkstar/assets/m_logo_no.png" alt="">
+    <img class="sprite" style="left: 151px; top: 284px;" src="/skins/alienware-darkstar/assets/m_left_no.png" alt="">
+    <img class="sprite" style="left: 224px; top: 284px;" src="/skins/alienware-darkstar/assets/m_right_no.png" alt="">
+
+    <!-- Center Darkstar LCD Readout (left: 176, top: 162, width: 104) -->
+    <div id="aw-lcd">
+      <div class="aw-top-meta">
+        <span class="aw-badge" data-np="status">NOW PLAYING</span>
+        <span class="aw-timer" data-np="time-elapsed">0:00</span>
+      </div>
+
+      <div class="marquee-box">
+        <div class="aw-song" data-np="title">Waiting for track...</div>
+      </div>
+
+      <div class="marquee-box">
+        <div class="aw-artist" data-np="artist">Alienware Darkstar</div>
+      </div>
+
+      <!-- Crimson/Red Reactive Spectrum Analyzer inside LCD -->
+      <div id="aw-visualizer" data-np="visualizer" data-np-bars="18" data-np-max-h="22"></div>
+
+      <!-- Crimson Progress Line -->
+      <div class="aw-progress-track">
+        <div class="aw-progress-fill" data-np="progress"></div>
+      </div>
+    </div>
+
+    <!-- Left VOL & Right SEEK Vertical LED Side Rails -->
+    <div class="aw-side-rail left"><div class="aw-side-led" style="width: 65%;"></div></div>
+    <div class="aw-side-rail right"><div class="aw-side-led" data-np="progress"></div></div>
+  </div>
+</body>
+</html>

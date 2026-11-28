@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="crt-root" class="hidden" data-np="root">
+    <div class="crt-scanlines"></div>
+
+    <div class="crt-header">
+      <span>[ AUDIO_DAEMON :: <span data-np="status">NOW PLAYING</span> ]</span>
+      <span><span data-np="time-elapsed">0:00</span> / <span data-np="time-total">0:00</span></span>
+    </div>
+
+    <div class="crt-line">
+      <span class="crt-prompt">&gt; TRACK :</span>
+      <div class="marquee-box"><span class="crt-song" data-np="title">Waiting for track...</span></div>
+    </div>
+
+    <div class="crt-line">
+      <span class="crt-prompt">&gt; ARTIST:</span>
+      <div class="marquee-box"><span class="crt-artist" data-np="artist">System Idle</span></div>
+    </div>
+
+    <div id="crt-visualizer" data-np="visualizer" data-np-bars="32" data-np-max-h="36"></div>
+
+    <div class="crt-progress-track">
+      <div class="crt-progress-fill" data-np="progress"></div>
+    </div>
+  </div>
+</body>
+</html>

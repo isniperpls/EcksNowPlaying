@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcksNowPlaying — Settings</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #2a2f3d;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px;
+      max-width: 760px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 15px; margin-bottom: 12px; color: #e2e8f0; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    input[type="text"], input[type="password"] { width: 200px; }
+    input[type="number"] { width: 95px; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #262b38; }
+    button.secondary:hover { background: #323848; }
+    .url-box {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      flex: 1;
+      color: #7dd3fc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+    .badge.err { background: rgba(239, 68, 68, 0.15); color: var(--err); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h1>EcksNowPlaying</h1>
+  <p class="subtitle">Drop custom skin folders into <code>/skins</code> and click Reload Skins to detect them automatically.</p>
+
+  <!-- 1. OBS Browser Source Setup -->
+  <div class="card">
+    <h2>1. OBS Browser Source Setup</h2>
+    <div class="row">
+      <div class="url-box" id="obs-url">http://127.0.0.1:8765/</div>
+      <button id="btn-copy-url" onclick="copyUrl()">Copy URL</button>
+    </div>
+    <p class="hint" id="size-hint">Recommended Browser Source size: 450 x 450 (Adjust to your needs, Alt drag resize to crop in OBS).</p>
+  </div>
+
+  <!-- 2. Active Skin, Audio & Server Port -->
+  <div class="card">
+    <h2>2. Active Skin &amp; Audio Visualizer</h2>
+    <div class="row">
+      <div>
+        <label>Active Skin</label>
+        <select id="active-skin-select" onchange="setActiveSkin(this.value)"></select>
+      </div>
+      <div>
+        <label>Visualizer Audio Output <span id="audio-status" class="badge ok">WASAPI</span></label>
+        <select id="audio-device-select" onchange="setAudioDevice(this.value)"></select>
+      </div>
+      <div style="align-self: flex-end; display: flex; gap: 8px;">
+        <button class="secondary" onclick="reloadSkins()">Reload Skins</button>
+        <button onclick="window.open('/creator', '_blank')">Open Skin Creator</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+      <div>
+        <label>Server Port (Requires Restart)</label>
+        <input type="number" id="server-port" min="1024" max="65535" value="8765">
+      </div>
+      <div style="align-self: flex-end;">
+        <button class="secondary" id="btn-save-port" onclick="saveServerPort()">Save Port</button>
+      </div>
+    </div>
+    <p class="hint">Captures Windows playback directly. Change the port only if 8765 conflicts with another local app.</p>
+  </div>
+
+  <!-- 3. Automatic OBS Scene Switching -->
+  <div class="card">
+    <h2>3. Automatic OBS Scene Switching <span id="obs-status" class="badge err">Not Connected</span></h2>
+    <div class="row">
+      <div>
+        <label>OBS WebSocket Host</label>
+        <input type="text" id="obs-host" value="127.0.0.1">
+      </div>
+      <div>
+        <label>Port</label>
+        <input type="number" id="obs-port" value="4455">
+      </div>
+      <div>
+        <label>Password (if enabled in OBS)</label>
+        <input type="password" id="obs-pass" placeholder="Leave blank if none">
+      </div>
+    </div>
+    <div class="row">
+      <button onclick="saveObsConfig()">Save &amp; Connect to OBS</button>
+      <button class="secondary" onclick="fetchScenes()">Refresh OBS Scenes</button>
+    </div>
+    <p class="hint">In OBS Studio: <strong>Tools &rarr; WebSocket Server Settings &rarr; Enable WebSocket server</strong>.</p>
+
+    <table id="scene-table" style="margin-top: 14px;">
+      <thead>
+        <tr>
+          <th>OBS Scene Name</th>
+          <th>Switch To Skin</th>
+        </tr>
+      </thead>
+      <tbody id="scene-rows">
+        <tr><td colspan="2" style="color: var(--muted);">Connect to OBS above to load your scenes...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let skins = [];
+    let config = {};
+
+    function copyUrl() {
+      const url = document.getElementById("obs-url").textContent;
+      const btn = document.getElementById("btn-copy-url");
+      navigator.clipboard.writeText(url);
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy URL"; }, 2000);
+    }
+
+    async function loadAll() {
+      const res = await fetch("/api/config");
+      const data = await res.json();
+      skins = data.skins || [];
+      config = data.config || {};
+
+      // Populate active port & OBS Browser Source URL
+      const activePort = data.active_port || config.port || 8765;
+      document.getElementById("server-port").value = config.port || activePort;
+      document.getElementById("obs-url").textContent = `http://127.0.0.1:${activePort}/`;
+
+      // Populate active skin dropdown
+      const sel = document.getElementById("active-skin-select");
+      sel.innerHTML = skins.map(s =>
+        `<option value="${s.id}" ${s.id === config.active_skin ? "selected" : ""}>${s.name} (${s.width}x${s.height})</option>`
+      ).join("");
+
+      // Calculate max bounding box across installed skins
+      if (skins.length > 0) {
+        const maxW = Math.max(...skins.map(s => s.width || 450));
+        const maxH = Math.max(...skins.map(s => s.height || 280));
+        document.getElementById("size-hint").innerHTML =
+          `Recommended OBS Browser Source size: <strong>${maxW} &times; ${maxH}</strong> (fits all installed skins without clipping).`;
+      }
+
+      const audioSel = document.getElementById("audio-device-select");
+      const audioDevices = data.audio_devices || [];
+      const currentAudio = config.audio_device || "";
+      audioSel.innerHTML = [
+        `<option value="" ${currentAudio === "" ? "selected" : ""}>Default Windows Playback Device</option>`,
+        ...audioDevices.map(dev =>
+          `<option value="${dev.replace(/"/g, "&quot;")}" ${dev === currentAudio ? "selected" : ""}>${dev}</option>`
+        )
+      ].join("");
+
+      const audioBadge = document.getElementById("audio-status");
+      if (data.audio_status) {
+        audioBadge.textContent = data.audio_status;
+      }
+
+      const obs = config.obs || {};
+      document.getElementById("obs-host").value = obs.host || "127.0.0.1";
+      document.getElementById("obs-port").value = obs.port || 4455;
+      document.getElementById("obs-pass").value = obs.password || "";
+
+      updateObsBadge(data.obs_connected, data.obs_error);
+      renderSceneRows(data.obs_scenes || [], obs.scene_map || {});
+    }
+
+    async function saveServerPort() {
+      const portVal = parseInt(document.getElementById("server-port").value, 10) || 8765;
+      const btn = document.getElementById("btn-save-port");
+      await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ port: portVal })
+      });
+      btn.textContent = "Saved! Restart App";
+      setTimeout(() => { btn.textContent = "Save Port"; }, 3000);
+    }
+
+    async function setAudioDevice(deviceName) {
+      await fetch("/api/audio-device", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device: deviceName })
+      });
+      setTimeout(loadAll, 500);
+    }
+
+    function updateObsBadge(connected, errMsg) {
+      const badge = document.getElementById("obs-status");
+      badge.className = "badge " + (connected ? "ok" : "err");
+      badge.textContent = connected ? "Connected to OBS" : ("Not Connected" + (errMsg ? ` (${errMsg})` : ""));
+    }
+
+    function renderSceneRows(scenes, sceneMap) {
+      const tbody = document.getElementById("scene-rows");
+      const allSceneNames = Array.from(new Set([...scenes, ...Object.keys(sceneMap)]));
+      if (allSceneNames.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="2" style="color: var(--muted);">No scenes loaded yet. Open OBS and click "Save & Connect to OBS".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = allSceneNames.map(sceneName => {
+        const mapped = sceneMap[sceneName] || "";
+        const options = [
+          `<option value="">— Keep Current Skin —</option>`,
+          ...skins.map(s => `<option value="${s.id}" ${mapped === s.id ? "selected" : ""}>${s.name}</option>`)
+        ].join("");
+
+        return `
+          <tr>
+            <td><strong>${sceneName}</strong></td>
+            <td>
+              <select onchange="updateSceneMapping('${sceneName.replace(/'/g, "\\'")}', this.value)">
+                ${options}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function setActiveSkin(skinId) {
+      await fetch("/api/skin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ skin: skinId })
+      });
+    }
+
+    async function reloadSkins() {
+      await fetch("/api/reload-skins", { method: "POST" });
+      await loadAll();
+    }
+
+    async function saveObsConfig() {
+      const payload = {
+        host: document.getElementById("obs-host").value.trim() || "127.0.0.1",
+        port: parseInt(document.getElementById("obs-port").value, 10) || 4455,
+        password: document.getElementById("obs-pass").value
+      };
+      await fetch("/api/obs-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      setTimeout(loadAll, 800);
+    }
+
+    async function fetchScenes() {
+      await loadAll();
+    }
+
+    async function updateSceneMapping(sceneName, skinId) {
+      await fetch("/api/scene-map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scene: sceneName, skin: skinId })
+      });
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

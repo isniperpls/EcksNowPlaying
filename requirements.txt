@@ -1,0 +1,13 @@
+pystray
+
+pillow
+
+obsws-python
+
+winsdk
+
+numpy
+
+pyaudiowpatch
+
+pyinstaller

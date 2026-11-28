@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WMP Compact Now Playing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="wmp-container" class="hidden" data-np="root">
+    <svg id="wmp-chassis" viewBox="0 0 420 275" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="metal-body" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a8aeb5"/>
+          <stop offset="35%" stop-color="#6d737a"/>
+          <stop offset="75%" stop-color="#43474d"/>
+          <stop offset="100%" stop-color="#222529"/>
+        </linearGradient>
+
+        <linearGradient id="metal-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#cfd5dc"/>
+          <stop offset="50%" stop-color="#5a6068"/>
+          <stop offset="100%" stop-color="#1c1e22"/>
+        </linearGradient>
+
+        <radialGradient id="blue-wheel" cx="42%" cy="38%" r="58%">
+          <stop offset="0%" stop-color="#9ad4ff"/>
+          <stop offset="28%" stop-color="#1b75ff"/>
+          <stop offset="75%" stop-color="#0a3b9c"/>
+          <stop offset="100%" stop-color="#051c52"/>
+        </radialGradient>
+
+        <linearGradient id="left-tab" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#3c567d"/>
+          <stop offset="65%" stop-color="#53729e"/>
+          <stop offset="100%" stop-color="#263854"/>
+        </linearGradient>
+
+        <radialGradient id="blue-orb" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#7ec4ff"/>
+          <stop offset="50%" stop-color="#1464e6"/>
+          <stop offset="100%" stop-color="#072566"/>
+        </radialGradient>
+
+        <linearGradient id="screen-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#07101f"/>
+          <stop offset="50%" stop-color="#0d1b33"/>
+          <stop offset="100%" stop-color="#060d1a"/>
+        </linearGradient>
+
+        <pattern id="scanlines" width="4" height="3" patternUnits="userSpaceOnUse">
+          <rect width="4" height="1.5" fill="rgba(255,255,255,0.045)"/>
+          <rect y="1.5" width="4" height="1.5" fill="rgba(0,0,0,0.28)"/>
+        </pattern>
+
+        <filter id="drop-shadow" x="-10%" y="-10%" width="125%" height="125%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.65"/>
+        </filter>
+      </defs>
+
+      <!-- Main Sculpted Organic Silhouette -->
+      <path d="M 38,52 
+               C 55,34 140,36 205,22 
+               C 235,14 252,4 282,4 
+               C 312,4 328,22 348,30 
+               C 386,44 414,76 414,120 
+               C 414,158 388,186 364,202 
+               C 350,212 346,236 332,252 
+               C 314,271 278,271 258,252 
+               C 245,238 242,222 215,222 
+               L 74,222 
+               C 66,244 42,248 34,230 
+               C 28,216 34,198 34,185 
+               C 12,168 4,142 4,114 
+               C 4,84 18,66 38,52 Z" 
+            fill="url(#metal-body)" stroke="url(#metal-rim)" stroke-width="2.5" filter="url(#drop-shadow)"/>
+
+      <!-- Top Dark Swoop Accent -->
+      <path d="M 78,38 C 130,36 185,28 220,16 C 195,30 140,38 78,38 Z" fill="#0d1014" opacity="0.85"/>
+
+      <!-- Left Blue Drawer Tab -->
+      <path d="M 38,54 C 14,68 5,88 5,115 C 5,142 14,164 38,178 L 38,54 Z" 
+            fill="url(#left-tab)" stroke="#1b2636" stroke-width="1.5"/>
+      <polygon points="15,115 26,108 26,122" fill="#8fb3e8" opacity="0.75"/>
+
+      <!-- Top-Right Mini Window Buttons -->
+      <g transform="translate(248, 22)">
+        <circle cx="0" cy="0" r="8.5" fill="#1d2126" stroke="#7d848d" stroke-width="1.2"/>
+        <polygon points="-3,-2 3,-2 0,3" fill="#8d96a0"/>
+
+        <circle cx="27" cy="-5" r="10.5" fill="url(#blue-orb)" stroke="#88929c" stroke-width="1.5"/>
+        <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#b8dcff" stroke-width="1.2"/>
+
+        <circle cx="55" cy="0" r="8.5" fill="#1d2126" stroke="#7d848d" stroke-width="1.2"/>
+        <path d="M -2.5,-2.5 L 2.5,2.5 M 2.5,-2.5 L -2.5,2.5" stroke="#8d96a0" stroke-width="1.4"/>
+      </g>
+
+      <!-- Recessed Blue Thumb Accent Under Wheel -->
+      <path d="M 304,148 C 324,146 338,162 330,178 C 322,190 304,186 304,174 Z" 
+            fill="url(#blue-orb)" stroke="#1a222d" stroke-width="2"/>
+
+      <!-- Bottom-Right Glowing Playlist Button -->
+      <g transform="translate(294, 228)">
+        <circle cx="0" cy="0" r="15" fill="#181c22" stroke="#5c636b" stroke-width="1.5"/>
+        <circle cx="0" cy="0" r="11" fill="url(#blue-orb)"/>
+        <line x1="-5" y1="-4" x2="5" y2="-4" stroke="#a6d8ff" stroke-width="1.3"/>
+        <line x1="-5" y1="-1.3" x2="5" y2="-1.3" stroke="#a6d8ff" stroke-width="1.3"/>
+        <line x1="-5" y1="1.3" x2="5" y2="1.3" stroke="#a6d8ff" stroke-width="1.3"/>
+        <line x1="-5" y1="4" x2="5" y2="4" stroke="#a6d8ff" stroke-width="1.3"/>
+      </g>
+
+      <!-- Right Transport Control Wheel -->
+      <g transform="translate(352, 108)">
+        <circle cx="0" cy="0" r="51" fill="#12161c" stroke="#757d87" stroke-width="2"/>
+        <circle cx="0" cy="0" r="45" fill="none" stroke="#1f4e9c" stroke-width="5" stroke-dasharray="3 4.85"/>
+        <circle cx="0" cy="0" r="40" fill="url(#blue-wheel)" stroke="#3d8bff" stroke-width="1.2"/>
+        <circle cx="0" cy="0" r="21" fill="none" stroke="#6bb8ff" stroke-width="1" opacity="0.65"/>
+        <polygon points="-5,-9 11,0 -5,9" fill="#8fd0ff" opacity="0.9"/>
+        <g transform="translate(0, -30) scale(0.75)" fill="#7ec2ff" opacity="0.85">
+          <polygon points="-5,-5 3,0 -5,5"/>
+          <rect x="4" y="-5" width="2" height="10"/>
+        </g>
+        <g transform="translate(0, 30) scale(0.75)" fill="#7ec2ff" opacity="0.85">
+          <rect x="-4" y="-5" width="2.8" height="10"/>
+          <rect x="1.2" y="-5" width="2.8" height="10"/>
+        </g>
+        <g transform="translate(-30, 0) scale(0.75)" fill="#7ec2ff" opacity="0.85">
+          <polygon points="5,-5 -3,0 5,5"/>
+          <rect x="-6" y="-5" width="2" height="10"/>
+        </g>
+        <g transform="translate(30, 0) scale(0.75)" fill="#7ec2ff" opacity="0.85">
+          <polygon points="-5,2 5,2 0,-4"/>
+          <rect x="-5" y="4" width="10" height="2"/>
+        </g>
+      </g>
+
+      <!-- Bottom Seek Bar Housing -->
+      <g transform="translate(46, 200)">
+        <rect x="0" y="0" width="194" height="18" rx="9" fill="#232830" stroke="#6d7580" stroke-width="1.5"/>
+        <rect x="6" y="4" width="182" height="10" rx="5" fill="#091224" stroke="#2c4875" stroke-width="1"/>
+        <line x1="18" y1="9" x2="180" y2="9" stroke="#35588c" stroke-width="4" stroke-dasharray="1.5 6"/>
+        <rect id="seek-thumb" data-np="progress" data-np-min-x="10" data-np-max-x="177" x="10" y="3" width="9" height="12" rx="2" fill="#8cb8eb" stroke="#182b49" stroke-width="1"/>
+      </g>
+
+      <!-- Main CRT LCD Screen Frame -->
+      <rect x="38" y="42" width="264" height="150" rx="14" fill="url(#screen-bg)" stroke="#3e6299" stroke-width="2.5"/>
+      <rect x="40" y="44" width="260" height="146" rx="12" fill="none" stroke="#080e1a" stroke-width="2"/>
+
+      <!-- Faint Windows Media Flag & Text Watermark -->
+      <g opacity="0.11" fill="#8ab8ff" transform="translate(95, 62)">
+        <path d="M 38,8 L 56,5 L 53,21 L 35,24 Z"/>
+        <path d="M 60,4 L 78,1 L 75,17 L 57,20 Z"/>
+        <path d="M 34,28 L 52,25 L 49,41 L 31,44 Z"/>
+        <path d="M 56,24 L 74,21 L 71,37 L 53,40 Z"/>
+        <rect x="14" y="10" width="18" height="2.5"/>
+        <rect x="10" y="18" width="20" height="2.5"/>
+        <rect x="12" y="26" width="16" height="2.5"/>
+        <rect x="8" y="34" width="18" height="2.5"/>
+        <text x="16" y="64" font-family="Arial Black, Impact, sans-serif" font-size="19" font-weight="900" letter-spacing="-0.5">Windows</text>
+        <text x="48" y="81" font-family="Arial Black, Impact, sans-serif" font-size="18" font-weight="900" letter-spacing="-0.5">Media</text>
+      </g>
+
+      <!-- Right-Side Screen Sidebar Icons -->
+      <g transform="translate(274, 46)" opacity="0.45">
+        <path d="M 0,0 Q 12,73 0,142" fill="none" stroke="#6aa4ff" stroke-width="1" stroke-dasharray="1.5 2"/>
+        <circle cx="13" cy="14" r="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <rect x="10" y="11" width="6" height="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <circle cx="13" cy="34" r="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <rect x="9.5" y="31" width="7" height="5" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <circle cx="13" cy="54" r="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <polygon points="10,54 13,51 13,57" fill="#7cb4ff"/>
+        <circle cx="13" cy="74" r="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <line x1="11" y1="71" x2="11" y2="77" stroke="#7cb4ff" stroke-width="1"/>
+        <line x1="13" y1="70" x2="13" y2="78" stroke="#7cb4ff" stroke-width="1"/>
+        <line x1="15" y1="72" x2="15" y2="76" stroke="#7cb4ff" stroke-width="1"/>
+        <circle cx="13" cy="94" r="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <circle cx="13" cy="94" r="2.5" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <rect x="7" y="108" width="12" height="28" rx="6" fill="none" stroke="#7cb4ff" stroke-width="1"/>
+        <polygon points="13,113 10,118 16,118" fill="#7cb4ff"/>
+        <polygon points="13,131 10,126 16,126" fill="#7cb4ff"/>
+      </g>
+
+      <!-- Scanlines Overlay Across Screen -->
+      <rect x="40" y="44" width="260" height="146" rx="12" fill="url(#scanlines)" pointer-events="none"/>
+    </svg>
+
+    <!-- Live LCD Readout Layer -->
+    <div id="lcd-overlay">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span id="status-label" data-np="status" data-np-eq="true">NOW PLAYING</span>
+      </div>
+
+      <div class="marquee-box">
+        <div id="song-title" class="lcd-text song" data-np="title">Waiting for track...</div>
+      </div>
+
+      <div class="marquee-box">
+        <div id="artist-name" class="lcd-text artist" data-np="artist">Windows Media Player</div>
+      </div>
+
+      <div id="visualizer" data-np="visualizer" data-np-bars="20" data-np-max-h="32"></div>
+    </div>
+  </div>
+</body>
+</html>

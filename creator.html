@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcksNowPlaying — Freeform Skin Studio</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style id="code-preview-style"></style>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #131722;
+      --panel-alt: #191e2c;
+      --border: #262d3f;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 310px 1fr 330px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Sidebars */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { font-size: 16px; font-weight: 700; }
+    h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .section {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: #0a0c12;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      user-select: text;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 28px;
+      background: #0a0c12;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    textarea {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      min-height: 90px;
+      resize: vertical;
+    }
+    button {
+      background: #212736;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #2c3448; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      padding: 9px;
+      font-size: 12.5px;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { color: #fca5a5; border-color: #4c1d24; background: #291318; }
+    button.danger:hover { background: #3b1920; }
+
+    /* Add Element Palette */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .palette-btn {
+      text-align: left;
+      padding: 7px 8px;
+      background: var(--panel-alt);
+      font-size: 11.5px;
+    }
+
+    /* Layer Stack */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .layer-item.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+    }
+    .layer-actions { display: flex; gap: 3px; }
+    .layer-actions button { padding: 2px 5px; font-size: 10px; }
+
+    /* Center Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .toolbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      gap: 10px;
+    }
+    .tabs {
+      display: flex;
+      background: #0a0c12;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    .stage-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0e1118;
+      background-image:
+        linear-gradient(45deg, #151924 25%, transparent 25%),
+        linear-gradient(-45deg, #151924 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #151924 75%),
+        linear-gradient(-45deg, transparent 75%, #151924 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      overflow: auto;
+      position: relative;
+    }
+    #canvas-frame {
+      position: relative;
+      outline: 1px dashed rgba(96, 165, 250, 0.7);
+      background: transparent;
+    }
+    #canvas-frame.no-guide { outline: none; }
+    #canvas-dim-tag {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #60a5fa;
+    }
+
+    /* Interactive Layers on Canvas */
+    .canvas-layer {
+      position: absolute;
+      cursor: move;
+      outline: 1px solid transparent;
+    }
+    .canvas-layer:hover { outline: 1px dashed rgba(255, 255, 255, 0.35); }
+    .canvas-layer.selected { outline: 1.5px solid #38bdf8; }
+    .resize-handle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      right: -5px;
+      bottom: -5px;
+      background: #38bdf8;
+      border: 1px solid #0b0d13;
+      border-radius: 2px;
+      cursor: nwse-resize;
+      display: none;
+    }
+    .canvas-layer.selected .resize-handle { display: block; }
+
+    /* Layer inner rendering */
+    .np-marquee { width: 100%; height: 100%; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+    .np-marquee-inner { display: inline-block; white-space: nowrap; }
+    .scrolling { padding-left: 100%; animation: marquee 12s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+    .np-viz { width: 100%; height: 100%; display: flex; align-items: flex-end; }
+    .np-viz span { flex: 1; height: 3px; }
+    .np-prog-track { width: 100%; height: 100%; overflow: hidden; }
+    .np-prog-fill { width: 40%; height: 100%; }
+
+    /* Code View */
+    #code-view {
+      display: none;
+      flex: 1;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      background: #0c0e15;
+    }
+    #code-view textarea { height: calc(100vh - 105px); font-size: 12px; }
+    .toast { font-size: 11.5px; color: var(--ok); font-weight: 600; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <!-- LEFT SIDEBAR: Elements & Layer Stack -->
+  <div class="sidebar">
+    <div class="header-bar">
+      <h1>Freeform Studio</h1>
+      <button onclick="window.location.href='/settings'">&larr; Settings</button>
+    </div>
+
+    <div class="section">
+      <h3>Add Element to Canvas</h3>
+      <div class="palette-grid">
+        <button class="palette-btn" onclick="addLayer('box')">+ Shape / Card</button>
+        <button class="palette-btn" onclick="addLayer('image')">+ Image / SVG</button>
+        <button class="palette-btn" onclick="addLayer('title')">+ Song Title</button>
+        <button class="palette-btn" onclick="addLayer('artist')">+ Artist Name</button>
+        <button class="palette-btn" onclick="addLayer('visualizer')">+ Equalizer Bars</button>
+        <button class="palette-btn" onclick="addLayer('progress')">+ Progress Bar</button>
+        <button class="palette-btn" onclick="addLayer('status')">+ Status Label</button>
+        <button class="palette-btn" onclick="addLayer('time')">+ Timestamp</button>
+      </div>
+    </div>
+
+    <div class="section" style="flex: 1; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <h3 style="margin: 0;">Layers (Front to Back)</h3>
+        <button onclick="clearCanvas()" style="padding: 2px 6px; font-size: 10px;">Clear All</button>
+      </div>
+      <div id="layer-list" class="layer-list"></div>
+    </div>
+
+    <div class="section">
+      <h3>Load / Remix Existing Skin</h3>
+      <div style="display: flex; gap: 6px;">
+        <select id="clone-select" style="flex: 1;"></select>
+        <button onclick="loadSkinIntoStudio()">Load</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER WORKSPACE -->
+  <div class="workspace">
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="btn-mode-visual" class="tab-btn active" onclick="setViewMode('visual')">Visual Canvas</button>
+        <button id="btn-mode-code" class="tab-btn" onclick="setViewMode('code')">Generated Code</button>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <label style="display: flex; align-items: center; gap: 4px; margin: 0; cursor: pointer;">
+          <input type="checkbox" id="sim-toggle" checked> Simulate Music
+        </label>
+        <label style="display: flex; align-items: center; gap: 4px; margin: 0; cursor: pointer;">
+          <input type="checkbox" id="guide-toggle" checked onchange="toggleGuide()"> Bounds
+        </label>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <span>Snap:</span>
+          <select id="snap-size" style="width: 64px; padding: 3px 5px;">
+            <option value="1">Off</option>
+            <option value="4" selected>4px</option>
+            <option value="8">8px</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <button id="btn-copy-ai-prompt" onclick="copyAiPrompt()" style="background:#1e293b; border-color:#38bdf8; color:#7dd3fc;">Copy AI Skin Prompt</button>
+        <button onclick="openAiImportModal()" style="background:#1e293b; border-color:#a855f7; color:#d8b4fe;">Paste AI Output</button>
+      </div>
+    </div>
+
+    <div id="visual-view" class="stage-wrapper" onmousedown="deselectIfBg(event)">
+      <div id="canvas-frame">
+        <div id="canvas-dim-tag">440 &times; 160</div>
+      </div>
+    </div>
+
+    <div id="code-view">
+      <div>
+        <label>index.html (Auto-generated or hand-edited)</label>
+        <textarea id="raw-html"></textarea>
+      </div>
+      <div>
+        <label>style.css (Auto-generated or hand-edited)</label>
+        <textarea id="raw-css"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR: Properties & Export -->
+  <div class="sidebar right">
+    <div>
+      <h3>Skin Package &amp; Canvas Size</h3>
+      <div class="grid-2" style="margin-bottom: 7px;">
+        <div>
+          <label>Display Name</label>
+          <input type="text" id="meta-name" value="Custom Skin" oninput="syncSlug()">
+        </div>
+        <div>
+          <label>Folder ID</label>
+          <input type="text" id="meta-id" value="custom-skin">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Author</label>
+          <input type="text" id="meta-author" value="Creator">
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Width</label>
+            <input type="number" id="meta-width" value="440" oninput="updateCanvasDimensions()">
+          </div>
+          <div>
+            <label>Height</label>
+            <input type="number" id="meta-height" value="160" oninput="updateCanvasDimensions()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Layer Inspector -->
+    <div id="inspector-panel" class="section" style="flex: 1;">
+      <h3>Layer Properties</h3>
+      <div id="inspector-content" style="color: var(--muted); font-size: 12px;">
+        Click any element on the canvas to edit its position, colors, fonts, or image.
+      </div>
+    </div>
+
+    <div class="section">
+      <label style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; cursor: pointer;">
+        <input type="checkbox" id="opt-activate" checked> Activate skin in OBS immediately
+      </label>
+      <button class="primary" style="width: 100%;" onclick="exportSkin()">Save Skin to /skins</button>
+      <div id="save-toast" class="toast" style="margin-top: 6px;"></div>
+    </div>
+  </div>
+
+  <!-- AI Response Importer Modal -->
+  <div id="ai-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#131722; border:1px solid #262d3f; border-radius:10px; width:640px; max-width:94vw; max-height:92vh; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:13px; color:#f1f5f9;">Paste AI Code Blocks</h3>
+        <button onclick="closeAiImportModal()" style="padding:2px 8px;">&times;</button>
+      </div>
+      <p style="font-size:12px; color:#94a3b8;">Use the <strong>Copy</strong> button on each of the 3 code blocks your AI generated and paste them into their matching boxes below.</p>
+
+      <div>
+        <label>1. <code>skin.json</code></label>
+        <textarea id="ai-paste-json" placeholder='{ "id": "my-skin", "name": "My Skin", "author": "Creator", "width": 440, "height": 180 }' style="height:85px; font-size:11.5px;"></textarea>
+      </div>
+
+      <div>
+        <label>2. <code>index.html</code></label>
+        <textarea id="ai-paste-html" placeholder='<div class="skin-root" data-np="root">...</div>' style="height:120px; font-size:11.5px;"></textarea>
+      </div>
+
+      <div>
+        <label>3. <code>style.css</code></label>
+        <textarea id="ai-paste-css" placeholder='body { background: transparent; overflow: hidden; } ...' style="height:120px; font-size:11.5px;"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="closeAiImportModal()">Cancel</button>
+        <button class="primary" onclick="parseAndLoadAiOutput()">Load Into Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let layers = [];
+    let selectedId = null;
+    let uploadedAssets = new Map();
+    let viewMode = "visual";
+    let renderMode = "layers"; // "layers" (drag-and-drop) | "code" (raw HTML/CSS + interactive DOM handles)
+    let simProgress = 48000;
+    const simDuration = 210000;
+    let liveTrack = null, liveBins = null;
+
+    const AI_SKIN_PROMPT = `You are an expert UI/CSS designer creating a custom skin for **EcksNowPlaying**, an OBS Studio Now Playing overlay powered by a declarative HTML/CSS skin engine.
+
+### HOW ECKSNOWPLAY SKINS WORK
+A skin consists of 3 files placed inside \`/skins/<skin-id>/\` (no JavaScript file is needed unless requested):
+1. \`skin.json\` — Metadata manifest:
+\`\`\`json
+{
+  "id": "my-skin-id",
+  "name": "My Skin Name",
+  "author": "Creator",
+  "width": 440,
+  "height": 180
+}
+\`\`\`
+2. \`index.html\` — Markup using \`data-np\` attributes so the host engine automatically binds live track data, marquee scrolling, progress bars, and 60fps audio equalizer bars:
+- \`data-np="root"\` on the outermost wrapper (automatically receives class \`.hidden\` when music is paused/stopped; style \`.hidden\` with \`opacity: 0\` and a slide/fade transition).
+- \`data-np="title"\` on the song title element (wrap inside an \`overflow: hidden; white-space: nowrap;\` container; the engine automatically adds class \`.scrolling\` when text overflows, so include \`@keyframes marquee\` + \`.scrolling { padding-left: 100%; animation: marquee 12s linear infinite; }\`).
+- \`data-np="artist"\` on the artist name element (also supports automatic \`.scrolling\` marquee).
+- \`data-np="status"\` on an optional status label (displays \`NOW PLAYING\`).
+- \`data-np="progress"\` on the inner fill bar of a progress track (engine smoothly updates \`style.width = "0%..100%"\` at 60fps — do NOT add a CSS \`transition: width\` rule or it will lag), OR on an SVG \`<rect>\` with \`data-np-min-x="10" data-np-max-x="180"\` to slide an SVG thumb.
+- \`data-np="visualizer"\` with \`data-np-bars="24"\` and \`data-np-max-h="36"\` (engine auto-generates \`<span>\` bars and animates their \`height\` in px at 60fps; adds class \`.paused\` when stopped).
+- \`data-np="time-elapsed"\` and \`data-np="time-total"\` for optional \`m:ss\` timestamps.
+3. \`style.css\` — Self-contained CSS. \`body\` MUST have \`background: transparent; overflow: hidden;\`. You may use inline SVGs in \`index.html\` for custom hardware chassis, discs, borders, scanlines, or glow filters.
+
+### OUTPUT FORMAT RULES (STRICT)
+When I describe the skin I want, respond with ONLY three separate, clearly labeled, copy-paste-ready code blocks (so I can click Copy on each one):
+1. **\`skin.json\`**
+2. **\`index.html\`**
+3. **\`style.css\`**
+
+Do NOT use placeholders or truncate code. Right now, reply ONLY with:
+"Ready! Describe the EcksNowPlaying skin you want to build (theme, colors, layout, size, or vibe), and I'll generate the files for you."`;
+
+    function uid() {
+      return "layer-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function syncSlug() {
+      const val = document.getElementById("meta-name").value;
+      document.getElementById("meta-id").value = val.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom-skin";
+    }
+
+    function toggleGuide() {
+      document.getElementById("canvas-frame").classList.toggle("no-guide", !document.getElementById("guide-toggle").checked);
+    }
+
+    function updateCanvasDimensions() {
+      const w = parseInt(document.getElementById("meta-width").value, 10) || 440;
+      const h = parseInt(document.getElementById("meta-height").value, 10) || 160;
+      const frame = document.getElementById("canvas-frame");
+      frame.style.width = w + "px";
+      frame.style.height = h + "px";
+      document.getElementById("canvas-dim-tag").innerHTML = `${w} &times; ${h}`;
+      if (renderMode === "layers") {
+        syncCodeFromLayers();
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      if (alpha <= 0) return "transparent";
+      const r = parseInt(hex.slice(1, 3), 16) || 0;
+      const g = parseInt(hex.slice(3, 5), 16) || 0;
+      const b = parseInt(hex.slice(5, 7), 16) || 0;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function parseCssColor(cssColor) {
+      if (!cssColor || cssColor === "transparent" || cssColor === "rgba(0, 0, 0, 0)") {
+        return { hex: "#ffffff", alpha: 0 };
+      }
+      const m = cssColor.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/i);
+      if (!m) return { hex: "#ffffff", alpha: 1 };
+      const toHex = (n) => Math.max(0, Math.min(255, parseInt(n, 10))).toString(16).padStart(2, "0");
+      return {
+        hex: `#${toHex(m[1])}${toHex(m[2])}${toHex(m[3])}`,
+        alpha: m[4] !== undefined ? parseFloat(m[4]) : 1
+      };
+    }
+
+    function scopeSkinCss(css, scopeId) {
+      return (css || "")
+        .replace(/\bbody\b/g, `#${scopeId}`)
+        .replace(/(^|\})\s*([^{}@]+)\{/g, (match, brace, selectors) => {
+          const trimmedSel = selectors.trim();
+          if (
+            !trimmedSel ||
+            trimmedSel.startsWith("@") ||
+            trimmedSel === "from" ||
+            trimmedSel === "to" ||
+            /^\d+%/.test(trimmedSel)
+          ) {
+            return match;
+          }
+          const scoped = selectors
+            .split(",")
+            .map(s => {
+              const t = s.trim();
+              if (!t || t === "*" || t.startsWith(`#${scopeId}`)) return t;
+              return `#${scopeId} ${t}`;
+            })
+            .join(", ");
+          return `${brace} ${scoped} {`;
+        });
+    }
+
+    function addLayer(type) {
+      if (renderMode === "code") {
+        layers = [];
+        renderMode = "layers";
+        document.getElementById("code-preview-style").textContent = "";
+      }
+      const id = uid();
+      const base = {
+        id,
+        type,
+        name: type.charAt(0).toUpperCase() + type.slice(1),
+        x: 20,
+        y: 20,
+        w: 220,
+        h: 36,
+        bg: "#0f172a",
+        bgAlpha: 0.9,
+        color: "#ffffff",
+        color2: "#38bdf8",
+        borderColor: "#38bdf8",
+        borderWidth: 0,
+        radius: 8,
+        fontFamily: "'Segoe UI', sans-serif",
+        fontSize: 16,
+        fontWeight: "700",
+        align: "left",
+        uppercase: false,
+        shadow: "",
+        customCss: "",
+        bars: 24,
+        barGap: 3,
+        imageSrc: "",
+        assetFilename: "",
+        svgMarkup: "",
+        timeMode: "time-elapsed"
+      };
+
+      if (type === "box") {
+        Object.assign(base, { name: "Card Background", x: 8, y: 8, w: 424, h: 144, borderWidth: 2, radius: 14, shadow: "0 8px 24px rgba(0,0,0,0.5)" });
+      } else if (type === "image") {
+        Object.assign(base, { name: "Image / SVG", x: 16, y: 24, w: 110, h: 110, bgAlpha: 0 });
+      } else if (type === "title") {
+        Object.assign(base, { name: "Song Title", x: 24, y: 34, w: 380, h: 28, fontSize: 20, bgAlpha: 0 });
+      } else if (type === "artist") {
+        Object.assign(base, { name: "Artist Name", x: 24, y: 64, w: 380, h: 22, fontSize: 13, color: "#7dd3fc", uppercase: true, bgAlpha: 0 });
+      } else if (type === "status") {
+        Object.assign(base, { name: "Status Badge", x: 24, y: 16, w: 160, h: 16, fontSize: 10, color: "#38bdf8", uppercase: true, bgAlpha: 0 });
+      } else if (type === "visualizer") {
+        Object.assign(base, { name: "Equalizer", x: 24, y: 92, w: 392, h: 40, color: "#38bdf8", color2: "#c084fc", bgAlpha: 0 });
+      } else if (type === "progress") {
+        Object.assign(base, { name: "Progress Bar", x: 24, y: 140, w: 392, h: 5, bg: "#ffffff", bgAlpha: 0.15, color: "#38bdf8", color2: "#e879f9", radius: 3 });
+      } else if (type === "time") {
+        Object.assign(base, { name: "Timestamp", x: 340, y: 16, w: 76, h: 16, fontSize: 11, fontFamily: "Consolas, monospace", align: "right", color: "#94a3b8", bgAlpha: 0 });
+      }
+
+      layers.push(base);
+      selectedId = id;
+      renderAll();
+    }
+
+    function renderAll() {
+      if (renderMode === "code") {
+        renderLayerList();
+        renderDomOverlayHandles();
+        renderInspector();
+        return;
+      }
+      renderLayerList();
+      renderCanvas();
+      renderInspector();
+      syncCodeFromLayers();
+    }
+
+    function renderLayerList() {
+      const list = document.getElementById("layer-list");
+      const reversed = [...layers].reverse();
+      list.innerHTML = reversed.map((l) => {
+        const idx = layers.findIndex(item => item.id === l.id);
+        return `
+          <div class="layer-item ${l.id === selectedId ? "selected" : ""}" onclick="selectLayer('${l.id}')">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.name}</span>
+            <div class="layer-actions" onclick="event.stopPropagation()">
+              <button title="Bring Forward" onclick="moveLayer(${idx}, 1)">&uarr;</button>
+              <button title="Send Backward" onclick="moveLayer(${idx}, -1)">&darr;</button>
+              <button title="Duplicate" onclick="duplicateLayer(${idx})">+</button>
+              <button class="danger" title="Delete" onclick="deleteLayer(${idx})">&times;</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function moveLayer(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= layers.length) return;
+      const [item] = layers.splice(idx, 1);
+      layers.splice(target, 0, item);
+      renderAll();
+    }
+
+    function duplicateLayer(idx) {
+      const copy = JSON.parse(JSON.stringify(layers[idx]));
+      copy.id = uid();
+      copy.name += " Copy";
+      copy.x += 12;
+      copy.y += 12;
+      layers.push(copy);
+      selectedId = copy.id;
+      renderAll();
+    }
+
+    function deleteLayer(idx) {
+      const removed = layers.splice(idx, 1)[0];
+      if (removed && removed.id === selectedId) {
+        selectedId = layers.length ? layers[layers.length - 1].id : null;
+      }
+      renderAll();
+    }
+
+    function clearCanvas() {
+      layers = [];
+      selectedId = null;
+      renderMode = "layers";
+      document.getElementById("code-preview-style").textContent = "";
+      renderAll();
+    }
+
+    function selectLayer(id) {
+      selectedId = id;
+      renderLayerList();
+      renderInspector();
+      document.querySelectorAll(".canvas-layer").forEach(el => {
+        el.classList.toggle("selected", el.dataset.id === id);
+      });
+    }
+
+    function deselectIfBg(e) {
+      if (e.target.id === "visual-view" || e.target.id === "canvas-frame") {
+        selectedId = null;
+        renderLayerList();
+        renderInspector();
+        document.querySelectorAll(".canvas-layer").forEach(el => el.classList.remove("selected"));
+      }
+    }
+
+    function renderCodePreview() {
+      const frame = document.getElementById("canvas-frame");
+      frame.querySelectorAll(".canvas-layer, #code-preview-mount").forEach(el => el.remove());
+
+      const html = document.getElementById("raw-html").value;
+      const css = document.getElementById("raw-css").value;
+      document.getElementById("code-preview-style").textContent = scopeSkinCss(css, "code-preview-mount");
+
+      const skinId = (document.getElementById("meta-id").value || "").trim();
+      const mount = document.createElement("div");
+      mount.id = "code-preview-mount";
+      mount.style.cssText = "width:100%; height:100%; position:relative;";
+      mount.innerHTML = skinId
+        ? html.replace(/(src=["'])(?!https?:\/\/|\/|data:)([^"']+)(["'])/gi, `$1/skins/${encodeURIComponent(skinId)}/$2$3`)
+        : html;
+
+      mount.querySelectorAll('[data-np="root"], .hidden').forEach(r => r.classList.remove("hidden"));
+      mount.querySelectorAll('[data-np="visualizer"]').forEach(el => {
+        el.classList.remove("paused");
+        const count = parseInt(el.getAttribute("data-np-bars") || "24", 10) || 24;
+        if (el.children.length === 0) {
+          el.innerHTML = "<span></span>".repeat(count);
+        }
+      });
+
+      frame.appendChild(mount);
+    }
+
+    function renderCanvas() {
+      const frame = document.getElementById("canvas-frame");
+      if (renderMode === "code") {
+        renderCodePreview();
+        return;
+      }
+      frame.querySelectorAll(".canvas-layer, #code-preview-mount").forEach(el => el.remove());
+
+      layers.forEach((l, zIdx) => {
+        const el = document.createElement("div");
+        el.className = "canvas-layer" + (l.id === selectedId ? " selected" : "");
+        el.dataset.id = l.id;
+        el.style.left = l.x + "px";
+        el.style.top = l.y + "px";
+        el.style.width = l.w + "px";
+        el.style.height = l.h + "px";
+        el.style.zIndex = zIdx + 1;
+        el.style.background = hexToRgba(l.bg, l.bgAlpha);
+        el.style.border = l.borderWidth > 0 ? `${l.borderWidth}px solid ${l.borderColor}` : "none";
+        el.style.borderRadius = l.radius + "px";
+        if (l.shadow) el.style.boxShadow = l.shadow;
+
+        if (["title", "artist", "status", "time"].includes(l.type)) {
+          const justify = l.align === "center" ? "center" : (l.align === "right" ? "flex-end" : "flex-start");
+          el.innerHTML = `<div class="np-marquee" style="justify-content:${justify};">
+            <span class="np-marquee-inner" data-preview-type="${l.type}" data-time-mode="${l.timeMode}" style="
+              font-family:${l.fontFamily};
+              font-size:${l.fontSize}px;
+              font-weight:${l.fontWeight};
+              color:${l.color};
+              text-transform:${l.uppercase ? "uppercase" : "none"};
+            "></span>
+          </div>`;
+        } else if (l.type === "visualizer") {
+          const spans = Array.from({ length: l.bars }, () =>
+            `<span style="background:linear-gradient(to top, ${l.color}, ${l.color2}); border-radius:2px 2px 0 0;"></span>`
+          ).join("");
+          el.innerHTML = `<div class="np-viz" data-preview-viz="${l.id}" data-max-h="${l.h}" style="gap:${l.barGap}px;">${spans}</div>`;
+        } else if (l.type === "progress") {
+          el.innerHTML = `<div class="np-prog-track" style="border-radius:${l.radius}px;">
+            <div class="np-prog-fill" data-preview-prog="1" style="background:linear-gradient(90deg, ${l.color}, ${l.color2});"></div>
+          </div>`;
+        } else if (l.type === "image") {
+          if (l.svgMarkup.trim()) {
+            el.innerHTML = `<div style="width:100%;height:100%;overflow:hidden;">${l.svgMarkup}</div>`;
+          } else if (l.imageSrc) {
+            el.innerHTML = `<img src="${l.imageSrc}" style="width:100%;height:100%;object-fit:contain;pointer-events:none;">`;
+          } else {
+            el.innerHTML = `<div style="width:100%;height:100%;border:1px dashed #475569;display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8;">Upload Image / Paste SVG</div>`;
+          }
+        }
+
+        const handle = document.createElement("div");
+        handle.className = "resize-handle";
+        el.appendChild(handle);
+
+        setupDragAndResize(el, handle, l);
+        frame.appendChild(el);
+      });
+    }
+
+    function translateCodeToLayers() {
+      renderMode = "code";
+      renderCodePreview();
+
+      const frame = document.getElementById("canvas-frame");
+      const mount = document.getElementById("code-preview-mount");
+      if (!mount) return;
+
+      const baseRect = frame.getBoundingClientRect();
+      const extracted = [];
+
+      function relRect(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          x: Math.round(r.left - baseRect.left),
+          y: Math.round(r.top - baseRect.top),
+          w: Math.max(12, Math.round(r.width)),
+          h: Math.max(8, Math.round(r.height))
+        };
+      }
+
+      let mediaIdx = 0;
+      for (const media of mount.querySelectorAll("svg, img")) {
+        if (media.parentElement && media.parentElement.closest("svg")) continue;
+        if (media.getAttribute("data-np") === "progress") continue;
+        const box = relRect(media);
+        if (box.w < 10 || box.h < 10) continue;
+
+        const tag = `np-dom-${++mediaIdx}`;
+        media.dataset.studioTag = tag;
+        extracted.push({
+          id: uid(),
+          domTag: tag,
+          isDomOverlay: true,
+          type: "image",
+          name: media.tagName.toLowerCase() === "svg" ? (media.id || `SVG Graphic #${mediaIdx}`) : `Image #${mediaIdx}`,
+          x: box.x,
+          y: box.y,
+          w: box.w,
+          h: box.h,
+          dx: 0,
+          dy: 0,
+          bg: "#000000",
+          bgAlpha: 0,
+          color: "#ffffff",
+          color2: "#38bdf8",
+          borderColor: "#38bdf8",
+          borderWidth: 0,
+          radius: 0,
+          fontFamily: "'Segoe UI', sans-serif",
+          fontSize: 14,
+          fontWeight: "600",
+          align: "left",
+          uppercase: false,
+          shadow: "",
+          customCss: "",
+          imageSrc: "",
+          assetFilename: "",
+          svgMarkup: ""
+        });
+      }
+
+      let npIdx = 0;
+      for (const el of mount.querySelectorAll("[data-np]")) {
+        const np = el.getAttribute("data-np");
+        if (np === "root") continue;
+        const cs = getComputedStyle(el);
+        const tag = `np-widget-${++npIdx}`;
+        el.dataset.studioTag = tag;
+
+        const targetBoxEl = (np === "progress" && el.parentElement && el.parentElement.offsetWidth > el.offsetWidth)
+          ? el.parentElement
+          : (["title", "artist"].includes(np) && el.parentElement && el.parentElement.clientWidth > el.offsetWidth ? el.parentElement : el);
+        targetBoxEl.dataset.studioBoxTag = tag;
+
+        const box = relRect(targetBoxEl);
+        const col = parseCssColor(cs.color);
+
+        extracted.push({
+          id: uid(),
+          domTag: tag,
+          isDomOverlay: true,
+          type: np.startsWith("time") ? "time" : (["title", "artist", "status", "visualizer", "progress"].includes(np) ? np : "box"),
+          name: np === "title" ? "Song Title"
+              : np === "artist" ? "Artist Name"
+              : np === "status" ? "Status Badge"
+              : np === "visualizer" ? "Equalizer Bars"
+              : np === "progress" ? "Progress Bar"
+              : np === "time-elapsed" ? "Elapsed Time"
+              : np === "time-total" ? "Total Time"
+              : np,
+          x: box.x,
+          y: box.y,
+          w: box.w,
+          h: box.h,
+          dx: 0,
+          dy: 0,
+          bg: "#000000",
+          bgAlpha: 0,
+          color: col.hex,
+          color2: "#38bdf8",
+          borderColor: "#38bdf8",
+          borderWidth: 0,
+          radius: 0,
+          fontFamily: cs.fontFamily || "'Segoe UI', sans-serif",
+          fontSize: Math.round(parseFloat(cs.fontSize) || 15),
+          fontWeight: cs.fontWeight || "700",
+          align: cs.textAlign === "center" ? "center" : (cs.textAlign === "right" ? "right" : "left"),
+          uppercase: cs.textTransform === "uppercase",
+          shadow: "",
+          customCss: "",
+          bars: parseInt(el.getAttribute("data-np-bars") || "0", 10) || el.querySelectorAll("span").length || 24,
+          barGap: Math.round(parseFloat(cs.gap) || 3),
+          timeMode: np.startsWith("time") ? np : "time-elapsed"
+        });
+      }
+
+      layers = extracted;
+      selectedId = layers.length ? layers[0].id : null;
+      renderLayerList();
+      renderDomOverlayHandles();
+      renderInspector();
+    }
+
+    function renderDomOverlayHandles() {
+      const frame = document.getElementById("canvas-frame");
+      frame.querySelectorAll(".canvas-layer").forEach(el => el.remove());
+
+      layers.forEach((l, zIdx) => {
+        const el = document.createElement("div");
+        el.className = "canvas-layer" + (l.id === selectedId ? " selected" : "");
+        el.dataset.id = l.id;
+        el.style.left = l.x + "px";
+        el.style.top = l.y + "px";
+        el.style.width = l.w + "px";
+        el.style.height = l.h + "px";
+        el.style.zIndex = 50 + zIdx;
+        el.style.background = "transparent";
+
+        const handle = document.createElement("div");
+        handle.className = "resize-handle";
+        el.appendChild(handle);
+
+        setupDragAndResize(el, handle, l);
+        frame.appendChild(el);
+      });
+    }
+
+    function applyDomLayerAdjustment(layer) {
+      const mount = document.getElementById("code-preview-mount");
+      if (!mount || !layer.domTag) return;
+
+      const widgetEl = mount.querySelector(`[data-studio-tag="${layer.domTag}"]`);
+      const boxEl = mount.querySelector(`[data-studio-box-tag="${layer.domTag}"]`) || widgetEl;
+      if (!widgetEl || !boxEl) return;
+
+      boxEl.style.position = "relative";
+      boxEl.style.left = `${layer.dx || 0}px`;
+      boxEl.style.top = `${layer.dy || 0}px`;
+      boxEl.style.width = `${layer.w}px`;
+      boxEl.style.height = `${layer.h}px`;
+
+      if (["title", "artist", "status", "time"].includes(layer.type)) {
+        widgetEl.style.color = layer.color;
+        widgetEl.style.fontFamily = layer.fontFamily;
+        widgetEl.style.fontSize = `${layer.fontSize}px`;
+        widgetEl.style.textTransform = layer.uppercase ? "uppercase" : "none";
+        widgetEl.style.textAlign = layer.align;
+      } else if (layer.type === "visualizer") {
+        widgetEl.setAttribute("data-np-bars", String(layer.bars));
+        widgetEl.setAttribute("data-np-max-h", String(layer.h));
+        widgetEl.style.gap = `${layer.barGap}px`;
+        if (widgetEl.children.length !== layer.bars) {
+          widgetEl.innerHTML = "<span></span>".repeat(layer.bars);
+        }
+        widgetEl.querySelectorAll("span").forEach(sp => {
+          sp.style.background = `linear-gradient(to top, ${layer.color}, ${layer.color2})`;
+        });
+      }
+
+      const clone = mount.cloneNode(true);
+      clone.querySelectorAll("[data-studio-tag], [data-studio-box-tag]").forEach(n => {
+        delete n.dataset.studioTag;
+        delete n.dataset.studioBoxTag;
+      });
+      document.getElementById("raw-html").value = clone.innerHTML.trim();
+    }
+
+    function setupDragAndResize(el, handle, layer) {
+      el.addEventListener("mousedown", (e) => {
+        if (e.target === handle) return;
+        e.stopPropagation();
+        selectLayer(layer.id);
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = layer.x;
+        const origY = layer.y;
+        const origDx = layer.dx || 0;
+        const origDy = layer.dy || 0;
+        const snap = parseInt(document.getElementById("snap-size").value, 10) || 1;
+
+        function onMove(ev) {
+          const newX = Math.round((origX + (ev.clientX - startX)) / snap) * snap;
+          const newY = Math.round((origY + (ev.clientY - startY)) / snap) * snap;
+          layer.dx = origDx + (newX - layer.x);
+          layer.dy = origDy + (newY - layer.y);
+          layer.x = newX;
+          layer.y = newY;
+          el.style.left = layer.x + "px";
+          el.style.top = layer.y + "px";
+          if (layer.isDomOverlay) applyDomLayerAdjustment(layer);
+          updateInspectorCoords(layer);
+        }
+        function onUp() {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          if (!layer.isDomOverlay) syncCodeFromLayers();
+        }
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+
+      handle.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origW = layer.w;
+        const origH = layer.h;
+        const snap = parseInt(document.getElementById("snap-size").value, 10) || 1;
+
+        function onMove(ev) {
+          layer.w = Math.max(8, Math.round((origW + (ev.clientX - startX)) / snap) * snap);
+          layer.h = Math.max(4, Math.round((origH + (ev.clientY - startY)) / snap) * snap);
+          el.style.width = layer.w + "px";
+          el.style.height = layer.h + "px";
+          const viz = el.querySelector("[data-max-h]");
+          if (viz) viz.dataset.maxH = layer.h;
+          if (layer.isDomOverlay) applyDomLayerAdjustment(layer);
+          updateInspectorCoords(layer);
+        }
+        function onUp() {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          if (!layer.isDomOverlay) syncCodeFromLayers();
+        }
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
+
+    function updateInspectorCoords(l) {
+      const ix = document.getElementById("inp-x");
+      if (!ix) return;
+      ix.value = l.x;
+      document.getElementById("inp-y").value = l.y;
+      document.getElementById("inp-w").value = l.w;
+      document.getElementById("inp-h").value = l.h;
+    }
+
+    function patchLayer(key, val) {
+      const l = layers.find(item => item.id === selectedId);
+      if (!l) return;
+      if (key === "x") l.dx = (l.dx || 0) + (val - l.x);
+      if (key === "y") l.dy = (l.dy || 0) + (val - l.y);
+      l[key] = val;
+      if (l.isDomOverlay) {
+        applyDomLayerAdjustment(l);
+      }
+      renderAll();
+    }
+
+    function handleImageUpload(input) {
+      const file = input.files && input.files[0];
+      const l = layers.find(item => item.id === selectedId);
+      if (!file || !l) return;
+
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedAssets.set(cleanName, reader.result);
+        l.imageSrc = reader.result;
+        l.assetFilename = cleanName;
+        l.svgMarkup = "";
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderInspector() {
+      const box = document.getElementById("inspector-content");
+      const l = layers.find(item => item.id === selectedId);
+      if (!l) {
+        box.innerHTML = `<p style="color:var(--muted);">Click any element on the canvas to edit its position, colors, fonts, or image.</p>`;
+        return;
+      }
+
+      let extra = "";
+      if (["title", "artist", "status", "time"].includes(l.type)) {
+        extra = `
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Font Family</label>
+              <select onchange="patchLayer('fontFamily', this.value)">
+                <option value="'Segoe UI', sans-serif" ${l.fontFamily.includes("Segoe") ? "selected" : ""}>Segoe UI</option>
+                <option value="'Tahoma', sans-serif" ${l.fontFamily.includes("Tahoma") ? "selected" : ""}>Tahoma (XP)</option>
+                <option value="'Consolas', monospace" ${l.fontFamily.includes("Consolas") ? "selected" : ""}>Consolas Mono</option>
+                <option value="'Impact', sans-serif" ${l.fontFamily.includes("Impact") ? "selected" : ""}>Impact</option>
+              </select>
+            </div>
+            <div>
+              <label>Font Size (px)</label>
+              <input type="number" value="${l.fontSize}" onchange="patchLayer('fontSize', parseInt(this.value,10)||14)">
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Text Color</label>
+              <input type="color" value="${l.color}" oninput="patchLayer('color', this.value)">
+            </div>
+            <div>
+              <label>Alignment</label>
+              <select onchange="patchLayer('align', this.value)">
+                <option value="left" ${l.align === "left" ? "selected" : ""}>Left</option>
+                <option value="center" ${l.align === "center" ? "selected" : ""}>Center</option>
+                <option value="right" ${l.align === "right" ? "selected" : ""}>Right</option>
+              </select>
+            </div>
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; margin-top:8px;">
+            <input type="checkbox" ${l.uppercase ? "checked" : ""} onchange="patchLayer('uppercase', this.checked)"> Uppercase text
+          </label>
+        `;
+        if (l.type === "time") {
+          extra += `
+            <div style="margin-top:8px;">
+              <label>Timestamp Type</label>
+              <select onchange="patchLayer('timeMode', this.value)">
+                <option value="time-elapsed" ${l.timeMode === "time-elapsed" ? "selected" : ""}>Elapsed (0:42)</option>
+                <option value="time-total" ${l.timeMode === "time-total" ? "selected" : ""}>Total Duration (3:30)</option>
+              </select>
+            </div>
+          `;
+        }
+      } else if (l.type === "visualizer") {
+        extra = `
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Bar Count</label>
+              <input type="number" min="1" max="64" value="${l.bars}" onchange="patchLayer('bars', parseInt(this.value,10)||20)">
+            </div>
+            <div>
+              <label>Bar Gap (px)</label>
+              <input type="number" min="0" max="20" value="${l.barGap}" onchange="patchLayer('barGap', parseFloat(this.value)||2)">
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Bottom Color</label>
+              <input type="color" value="${l.color}" oninput="patchLayer('color', this.value)">
+            </div>
+            <div>
+              <label>Top Color</label>
+              <input type="color" value="${l.color2}" oninput="patchLayer('color2', this.value)">
+            </div>
+          </div>
+        `;
+      } else if (l.type === "progress") {
+        extra = `
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Fill Start</label>
+              <input type="color" value="${l.color}" oninput="patchLayer('color', this.value)">
+            </div>
+            <div>
+              <label>Fill End</label>
+              <input type="color" value="${l.color2}" oninput="patchLayer('color2', this.value)">
+            </div>
+          </div>
+        `;
+      } else if (l.type === "image" && !l.isDomOverlay) {
+        extra = `
+          <div style="margin-top:8px;">
+            <label>Upload PNG / GIF / SVG File</label>
+            <input type="file" accept="image/*" onchange="handleImageUpload(this)" style="font-size:11px;">
+          </div>
+          <div style="margin-top:8px;">
+            <label>Or Paste Inline SVG Markup</label>
+            <textarea placeholder="<svg viewBox='0 0 100 100'>...</svg>" onchange="patchLayer('svgMarkup', this.value)">${l.svgMarkup}</textarea>
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div>
+          <label>Layer Name</label>
+          <input type="text" value="${l.name}" onchange="patchLayer('name', this.value)">
+        </div>
+        <div class="grid-4" style="margin-top:8px;">
+          <div><label>X</label><input id="inp-x" type="number" value="${l.x}" onchange="patchLayer('x', parseInt(this.value,10)||0)"></div>
+          <div><label>Y</label><input id="inp-y" type="number" value="${l.y}" onchange="patchLayer('y', parseInt(this.value,10)||0)"></div>
+          <div><label>W</label><input id="inp-w" type="number" value="${l.w}" onchange="patchLayer('w', parseInt(this.value,10)||10)"></div>
+          <div><label>H</label><input id="inp-h" type="number" value="${l.h}" onchange="patchLayer('h', parseInt(this.value,10)||10)"></div>
+        </div>
+        ${!l.isDomOverlay ? `
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label>Fill Color</label>
+            <input type="color" value="${l.bg}" oninput="patchLayer('bg', this.value)">
+          </div>
+          <div>
+            <label>Fill Opacity (0 - 1)</label>
+            <input type="number" step="0.05" min="0" max="1" value="${l.bgAlpha}" onchange="patchLayer('bgAlpha', parseFloat(this.value)||0)">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label>Border Color</label>
+            <input type="color" value="${l.borderColor}" oninput="patchLayer('borderColor', this.value)">
+          </div>
+          <div>
+            <label>Border (px) / Radius</label>
+            <div class="grid-2">
+              <input type="number" min="0" value="${l.borderWidth}" onchange="patchLayer('borderWidth', parseInt(this.value,10)||0)">
+              <input type="number" min="0" value="${l.radius}" onchange="patchLayer('radius', parseInt(this.value,10)||0)">
+            </div>
+          </div>
+        </div>
+        ` : ""}
+        ${extra}
+      `;
+    }
+
+    function syncCodeFromLayers() {
+      const w = parseInt(document.getElementById("meta-width").value, 10) || 440;
+      const h = parseInt(document.getElementById("meta-height").value, 10) || 160;
+
+      const htmlParts = [`<div class="skin-root hidden" data-np="root">`];
+      const cssParts = [
+        `* { box-sizing: border-box; margin: 0; padding: 0; }`,
+        `body { background: transparent; overflow: hidden; }`,
+        `.skin-root { position: relative; width: ${w}px; height: ${h}px; opacity: 1; transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }`,
+        `.skin-root.hidden { opacity: 0; transform: translateY(-12px); }`,
+        `.scrolling { padding-left: 100%; animation: marquee 12s linear infinite; }`,
+        `@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }`
+      ];
+
+      layers.forEach((l, idx) => {
+        const cls = `el-${idx + 1}`;
+        const bgCss = hexToRgba(l.bg, l.bgAlpha);
+        const borderCss = l.borderWidth > 0 ? `border: ${l.borderWidth}px solid ${l.borderColor};` : "";
+        const shadowCss = l.shadow ? `box-shadow: ${l.shadow};` : "";
+
+        cssParts.push(`.${cls} { position: absolute; left: ${l.x}px; top: ${l.y}px; width: ${l.w}px; height: ${l.h}px; z-index: ${idx + 1}; background: ${bgCss}; ${borderCss} border-radius: ${l.radius}px; ${shadowCss} ${l.customCss} }`);
+
+        if (l.type === "box") {
+          htmlParts.push(`  <div class="${cls}"></div>`);
+        } else if (l.type === "image") {
+          if (l.svgMarkup.trim()) {
+            htmlParts.push(`  <div class="${cls}">${l.svgMarkup.trim()}</div>`);
+          } else if (l.assetFilename) {
+            htmlParts.push(`  <img class="${cls}" src="assets/${l.assetFilename}" style="object-fit: contain;">`);
+          }
+        } else if (["title", "artist", "status", "time"].includes(l.type)) {
+          const npAttr = l.type === "time" ? l.timeMode : l.type;
+          const justify = l.align === "center" ? "center" : (l.align === "right" ? "flex-end" : "flex-start");
+          cssParts.push(`.${cls} { display: flex; align-items: center; justify-content: ${justify}; overflow: hidden; white-space: nowrap; }`);
+          cssParts.push(`.${cls} span { display: inline-block; font-family: ${l.fontFamily}; font-size: ${l.fontSize}px; font-weight: ${l.fontWeight}; color: ${l.color}; text-transform: ${l.uppercase ? "uppercase" : "none"}; }`);
+          htmlParts.push(`  <div class="${cls}"><span data-np="${npAttr}"></span></div>`);
+        } else if (l.type === "visualizer") {
+          cssParts.push(`.${cls} { display: flex; align-items: flex-end; gap: ${l.barGap}px; }`);
+          cssParts.push(`.${cls} span { flex: 1; height: 3px; background: linear-gradient(to top, ${l.color}, ${l.color2}); border-radius: 2px 2px 0 0; transition: height 0.04s linear; }`);
+          cssParts.push(`.${cls}.paused span { height: 3px !important; opacity: 0.25; }`);
+          htmlParts.push(`  <div class="${cls}" data-np="visualizer" data-np-bars="${l.bars}" data-np-max-h="${l.h}"></div>`);
+        } else if (l.type === "progress") {
+          cssParts.push(`.${cls} { overflow: hidden; }`);
+          cssParts.push(`.${cls}-fill { width: 0%; height: 100%; background: linear-gradient(90deg, ${l.color}, ${l.color2}); }`);
+          htmlParts.push(`  <div class="${cls}"><div class="${cls}-fill" data-np="progress"></div></div>`);
+        }
+      });
+
+      htmlParts.push(`</div>`);
+      document.getElementById("raw-html").value = htmlParts.join("\n");
+      document.getElementById("raw-css").value = cssParts.join("\n");
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("btn-mode-visual").classList.toggle("active", mode === "visual");
+      document.getElementById("btn-mode-code").classList.toggle("active", mode === "code");
+      document.getElementById("visual-view").style.display = mode === "visual" ? "flex" : "none";
+      document.getElementById("code-view").style.display = mode === "code" ? "grid" : "none";
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      const idx = layers.findIndex(item => item.id === selectedId);
+      if (idx === -1) return;
+      const l = layers[idx];
+      const step = e.shiftKey ? 5 : 1;
+
+      if (e.key === "ArrowLeft") { patchLayer("x", l.x - step); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { patchLayer("x", l.x + step); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { patchLayer("y", l.y - step); e.preventDefault(); }
+      else if (e.key === "ArrowDown") { patchLayer("y", l.y + step); e.preventDefault(); }
+      else if (e.key === "Delete") { deleteLayer(idx); e.preventDefault(); }
+    });
+
+    function formatTime(ms) {
+      const s = Math.max(0, Math.floor((ms || 0) / 1000));
+      return `${Math.floor(s / 60)}:${(s % 60) < 10 ? "0" : ""}${s % 60}`;
+    }
+
+    function computeBarLevel(i, totalBars, now, useSim) {
+      if (!useSim && Array.isArray(liveBins) && liveBins.length > 0) {
+        const start = Math.max(0, Math.floor(Math.pow(liveBins.length, i / totalBars)) - 1);
+        const end = Math.max(start + 1, Math.floor(Math.pow(liveBins.length, (i + 1) / totalBars)));
+        let sum = 0;
+        for (let b = start; b < end && b < liveBins.length; b++) sum += liveBins[b];
+        const avg = sum / Math.max(1, end - start);
+        const boost = 1 + (i / totalBars) * 0.45;
+        return Math.min(1, (avg * boost) / 255);
+      }
+      if (!useSim) {
+        return 0.08;
+      }
+      const wave = Math.sin(now + i * 0.55) * 0.5 + 0.5;
+      const subWave = Math.cos(now * 1.7 - i * 0.3) * 0.5 + 0.5;
+      return wave * 0.65 + subWave * 0.35;
+    }
+
+    function tickPreview() {
+      requestAnimationFrame(tickPreview);
+      const useSim = document.getElementById("sim-toggle").checked;
+      const track = useSim ? {
+        title: "Watch The World Burn",
+        artist: "Falling In Reverse",
+        isPlaying: true,
+        progressMs: simProgress,
+        durationMs: simDuration
+      } : {
+        title: (liveTrack && liveTrack.title) ? liveTrack.title : "No Song Playing",
+        artist: (liveTrack && liveTrack.artist) ? liveTrack.artist : "Play Music in Windows",
+        isPlaying: true,
+        progressMs: (liveTrack && liveTrack.progressMs) || 0,
+        durationMs: (liveTrack && liveTrack.durationMs) || 0
+      };
+
+      const ratio = track.durationMs > 0 ? Math.min(1, track.progressMs / track.durationMs) : (useSim ? 0.35 : 0);
+      const now = performance.now() * 0.007;
+
+      document.querySelectorAll("[data-preview-type]").forEach(el => {
+        const t = el.dataset.previewType;
+        if (t === "title") el.textContent = track.title;
+        else if (t === "artist") el.textContent = track.artist;
+        else if (t === "status") el.textContent = "NOW PLAYING";
+        else if (t === "time") {
+          el.textContent = el.dataset.timeMode === "time-total" ? formatTime(track.durationMs) : formatTime(track.progressMs);
+        }
+      });
+
+      document.querySelectorAll("[data-preview-prog]").forEach(el => {
+        el.style.width = (ratio * 100).toFixed(1) + "%";
+      });
+
+      document.querySelectorAll("[data-preview-viz]").forEach(viz => {
+        const maxH = parseFloat(viz.dataset.maxH || "32");
+        const spans = Array.from(viz.querySelectorAll("span"));
+        spans.forEach((bar, i) => {
+          const level = computeBarLevel(i, spans.length, now, useSim);
+          bar.style.height = Math.max(3, Math.round(level * maxH)) + "px";
+        });
+      });
+
+      const codeMount = document.getElementById("code-preview-mount");
+      if (codeMount) {
+        codeMount.querySelectorAll('[data-np="root"], .hidden').forEach(r => r.classList.remove("hidden"));
+        codeMount.querySelectorAll('[data-np="title"]').forEach(el => {
+          if (el.textContent !== track.title) {
+            el.textContent = track.title;
+            el.classList.remove("scrolling");
+            void el.offsetWidth;
+            if (el.parentElement && el.scrollWidth > el.parentElement.clientWidth) el.classList.add("scrolling");
+          }
+        });
+        codeMount.querySelectorAll('[data-np="artist"]').forEach(el => {
+          if (el.textContent !== track.artist) {
+            el.textContent = track.artist;
+            el.classList.remove("scrolling");
+            void el.offsetWidth;
+            if (el.parentElement && el.scrollWidth > el.parentElement.clientWidth) el.classList.add("scrolling");
+          }
+        });
+        codeMount.querySelectorAll('[data-np="status"]').forEach(el => { el.textContent = "NOW PLAYING"; });
+        codeMount.querySelectorAll('[data-np="time-elapsed"]').forEach(el => { el.textContent = formatTime(track.progressMs); });
+        codeMount.querySelectorAll('[data-np="time-total"]').forEach(el => { el.textContent = formatTime(track.durationMs); });
+
+        codeMount.querySelectorAll('[data-np="progress"]').forEach(el => {
+          const minX = el.getAttribute("data-np-min-x");
+          const maxX = el.getAttribute("data-np-max-x");
+          if (minX !== null && maxX !== null) {
+            el.setAttribute("x", (parseFloat(minX) + ratio * (parseFloat(maxX) - parseFloat(minX))).toFixed(1));
+          } else {
+            el.style.width = (ratio * 100).toFixed(1) + "%";
+          }
+        });
+
+        codeMount.querySelectorAll('[data-np="visualizer"]').forEach(viz => {
+          viz.classList.remove("paused");
+          const maxH = parseFloat(viz.getAttribute("data-np-max-h") || viz.clientHeight || "36");
+          const minH = parseFloat(viz.getAttribute("data-np-min-h") || "3");
+          if (viz.children.length === 0) {
+            const count = parseInt(viz.getAttribute("data-np-bars") || "24", 10) || 24;
+            viz.innerHTML = "<span></span>".repeat(count);
+          }
+          const bars = Array.from(viz.children);
+          bars.forEach((bar, i) => {
+            const level = computeBarLevel(i, bars.length, now, useSim);
+            bar.style.height = Math.max(minH, Math.round(level * maxH)) + "px";
+          });
+        });
+      }
+    }
+
+    async function loadSkinList() {
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        const data = await res.json();
+        const sel = document.getElementById("clone-select");
+        const list = data.skins || [];
+        sel.innerHTML = list.length
+          ? list.map(s => `<option value="${s.id}">${s.name}</option>`).join("")
+          : `<option value="">No skins found</option>`;
+      } catch (err) {
+        console.error("Failed to fetch skin list:", err);
+      }
+    }
+
+    async function loadSkinIntoStudio() {
+      const sel = document.getElementById("clone-select");
+      const toast = document.getElementById("save-toast");
+      const id = sel ? sel.value : "";
+      if (!id) {
+        toast.textContent = "No skin selected in dropdown.";
+        return;
+      }
+
+      toast.textContent = `Loading "${id}"...`;
+      try {
+        const res = await fetch(`/api/skin-source?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) {
+          toast.textContent = "Error: " + (data.error || "Skin not found");
+          return;
+        }
+
+        let m = {};
+        try {
+          const cleanJson = (data.manifest || "{}").replace(/^\uFEFF/, "").trim();
+          m = JSON.parse(cleanJson || "{}");
+        } catch (_) {
+          m = { name: id, width: 450, height: 280 };
+        }
+
+        document.getElementById("meta-name").value = (m.name || id) + " Remix";
+        syncSlug();
+        document.getElementById("meta-width").value = m.width || 450;
+        document.getElementById("meta-height").value = m.height || 280;
+        updateCanvasDimensions();
+
+        if (Array.isArray(m._editor_state) && m._editor_state.length > 0) {
+          renderMode = "layers";
+          document.getElementById("code-preview-style").textContent = "";
+          layers = m._editor_state;
+          selectedId = layers.length ? layers[layers.length - 1].id : null;
+          renderAll();
+          setViewMode("visual");
+        } else {
+          const doc = new DOMParser().parseFromString(data.html || "", "text/html");
+          document.getElementById("raw-html").value = (doc.body && doc.body.innerHTML.trim()) || (data.html || "").trim();
+          document.getElementById("raw-css").value = data.css || "";
+          translateCodeToLayers();
+          setViewMode("visual");
+        }
+
+        toast.textContent = `Loaded "${m.name || id}" (${layers.length} layers)`;
+        setTimeout(() => { toast.textContent = ""; }, 3500);
+      } catch (err) {
+        toast.textContent = "Load failed: " + err.message;
+      }
+    }
+
+    async function copyAiPrompt() {
+      const btn = document.getElementById("btn-copy-ai-prompt");
+      try {
+        await navigator.clipboard.writeText(AI_SKIN_PROMPT);
+        const orig = btn.textContent;
+        btn.textContent = "Copied! Paste into any AI";
+        btn.style.borderColor = "#22c55e";
+        btn.style.color = "#86efac";
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.style.borderColor = "#38bdf8";
+          btn.style.color = "#7dd3fc";
+        }, 2600);
+      } catch (_) {
+        alert("Clipboard blocked—copy manually from browser permissions.");
+      }
+    }
+
+    function openAiImportModal() {
+      document.getElementById("ai-paste-json").value = "";
+      document.getElementById("ai-paste-html").value = "";
+      document.getElementById("ai-paste-css").value = "";
+      document.getElementById("ai-modal").style.display = "flex";
+    }
+
+    function closeAiImportModal() {
+      document.getElementById("ai-modal").style.display = "none";
+    }
+
+    function stripOptionalFences(str) {
+      return str.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/i, "").trim();
+    }
+
+    function parseAndLoadAiOutput() {
+      const jsonRaw = stripOptionalFences(document.getElementById("ai-paste-json").value);
+      const htmlRaw = stripOptionalFences(document.getElementById("ai-paste-html").value);
+      const cssRaw = stripOptionalFences(document.getElementById("ai-paste-css").value);
+
+      if (!htmlRaw && !cssRaw) {
+        alert("Please paste at least the index.html and style.css code blocks.");
+        return;
+      }
+
+      if (jsonRaw) {
+        try {
+          const meta = JSON.parse(jsonRaw);
+          if (meta.name) document.getElementById("meta-name").value = meta.name;
+          if (meta.id) document.getElementById("meta-id").value = meta.id;
+          if (meta.author) document.getElementById("meta-author").value = meta.author;
+          if (meta.width) document.getElementById("meta-width").value = meta.width;
+          if (meta.height) document.getElementById("meta-height").value = meta.height;
+          updateCanvasDimensions();
+        } catch (_) {
+          alert("skin.json had invalid JSON syntax — metadata fields were skipped, but HTML & CSS were loaded.");
+        }
+      }
+
+      if (htmlRaw) {
+        const doc = new DOMParser().parseFromString(htmlRaw, "text/html");
+        document.getElementById("raw-html").value = doc.body.innerHTML.trim() || htmlRaw;
+      }
+      if (cssRaw) {
+        document.getElementById("raw-css").value = cssRaw;
+      }
+
+      translateCodeToLayers();
+
+      closeAiImportModal();
+      setViewMode("visual");
+      const toast = document.getElementById("save-toast");
+      toast.textContent = `Imported ${layers.length} editable layers — drag, resize, or Save Skin to /skins!`;
+      setTimeout(() => { toast.textContent = ""; }, 4500);
+    }
+
+    document.getElementById("raw-html").addEventListener("input", () => {
+      renderMode = "code";
+      renderCodePreview();
+    });
+    document.getElementById("raw-css").addEventListener("input", () => {
+      renderMode = "code";
+      renderCodePreview();
+    });
+
+    async function exportSkin() {
+      const assetsPayload = [];
+      for (const l of layers) {
+        if (l.type === "image" && l.assetFilename && uploadedAssets.has(l.assetFilename)) {
+          assetsPayload.push({ filename: l.assetFilename, dataUrl: uploadedAssets.get(l.assetFilename) });
+        }
+      }
+
+      const payload = {
+        id: document.getElementById("meta-id").value,
+        name: document.getElementById("meta-name").value,
+        author: document.getElementById("meta-author").value,
+        width: parseInt(document.getElementById("meta-width").value, 10) || 440,
+        height: parseInt(document.getElementById("meta-height").value, 10) || 160,
+        html: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n${document.getElementById("raw-html").value}\n</body>\n</html>`,
+        css: document.getElementById("raw-css").value,
+        assets: assetsPayload,
+        editor_state: renderMode === "layers" ? layers : null,
+        activate: document.getElementById("opt-activate").checked
+      };
+
+      const res = await fetch("/api/save-skin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      const toast = document.getElementById("save-toast");
+      if (out.ok) {
+        toast.textContent = `Saved to /skins/${out.id}/!`;
+        loadSkinList();
+        setTimeout(() => { toast.textContent = ""; }, 4000);
+      } else {
+        toast.textContent = "Error: " + (out.error || "Save failed");
+      }
+    }
+
+    // Initialize default starter layout
+    addLayer("box");
+    addLayer("status");
+    addLayer("title");
+    addLayer("artist");
+    addLayer("visualizer");
+    addLayer("progress");
+    selectedId = layers[2].id;
+    updateCanvasDimensions();
+    renderAll();
+    loadSkinList();
+
+    setInterval(() => { simProgress = (simProgress + 250) % simDuration; }, 250);
+    setInterval(async () => {
+      if (document.getElementById("sim-toggle").checked) return;
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          liveTrack = d.track;
+          liveBins = d.bins;
+        }
+      } catch (_) {}
+    }, 100);
+
+    requestAnimationFrame(tickPreview);
+  </script>
+</body>
+</html>

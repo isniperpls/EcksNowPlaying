@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wa-root" class="hidden" data-np="root">
+    <!-- Classic Winamp Titlebar -->
+    <div class="wa-titlebar">
+      <div class="wa-grip"></div>
+      <span class="wa-title-text">WINAMP</span>
+      <div class="wa-grip"></div>
+    </div>
+
+    <div class="wa-body">
+      <!-- Left LCD Clock & Visualizer Box -->
+      <div class="wa-lcd-panel">
+        <div class="wa-play-row">
+          <span class="wa-play-tri">▶</span>
+          <span class="wa-clock" data-np="time-elapsed">0:00</span>
+        </div>
+        <div id="wa-visualizer" data-np="visualizer" data-np-bars="19" data-np-max-h="34"></div>
+      </div>
+
+      <!-- Right Ticker & Spec Badges -->
+      <div class="wa-right-panel">
+        <div class="wa-ticker-box">
+          <div class="wa-ticker-line" data-np="title">Waiting for track...</div>
+        </div>
+        <div class="wa-ticker-box sub">
+          <div class="wa-ticker-line artist" data-np="artist">Winamp Classic</div>
+        </div>
+
+        <div class="wa-specs-row">
+          <span class="wa-badge">1411</span><span class="wa-unit">kbps</span>
+          <span class="wa-badge">48</span><span class="wa-unit">kHz</span>
+          <span class="wa-stereo">STEREO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classic Groove Seek Track -->
+    <div class="wa-seek-groove">
+      <div class="wa-seek-fill" data-np="progress"></div>
+    </div>
+
+    <!-- Bottom Transport Decorative Buttons -->
+    <div class="wa-transport-row">
+      <div class="wa-btn-group">
+        <span class="wa-btn">⏮</span>
+        <span class="wa-btn active">▶</span>
+        <span class="wa-btn">⏸</span>
+        <span class="wa-btn">⏹</span>
+        <span class="wa-btn">⏭</span>
+      </div>
+      <span class="wa-status-pill" data-np="status">NOW PLAYING</span>
+    </div>
+  </div>
+</body>
+</html>

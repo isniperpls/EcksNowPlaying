@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Neon Stream Now Playing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="neon-container" class="hidden" data-np="root">
+    <div class="neon-card">
+      <div class="neon-header">
+        <span class="neon-tag"><span class="cyan">NOW</span> PLAYING</span>
+        <span id="neon-status" class="neon-eq-badge">WASAPI</span>
+      </div>
+
+      <div class="neon-track-info">
+        <div class="marquee-box">
+          <div id="neon-song-title" class="neon-song" data-np="title">Waiting for track...</div>
+        </div>
+        <div class="marquee-box">
+          <div id="neon-artist-name" class="neon-artist" data-np="artist">Spotify</div>
+        </div>
+      </div>
+
+      <div id="neon-visualizer" data-np="visualizer" data-np-bars="30" data-np-max-h="48"></div>
+
+      <div class="neon-progress-track">
+        <div id="neon-progress-fill" data-np="progress"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
